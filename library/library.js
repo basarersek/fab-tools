@@ -2,7 +2,7 @@ const DB_NAME = "fab-library";
 const STORE = "assets";
 const SETTINGS_KEY = "fabLibrarySettings";
 const META_KEY = "fabLibraryMeta";
-const FAB_URL = "https://www.fab.com/";
+const FAB_URL = "https://www.fab.com/library";
 const CONTENT_SCRIPT_RETRIES = 10;
 const PAGE_STEP = 300;
 const MAX_LOG_LINES = 300;
@@ -300,8 +300,24 @@ async function showIdleStatus() {
 // ---------- fab.com tab ----------
 
 async function getFabTab() {
-  const tabs = await chrome.tabs.query({ url: "https://www.fab.com/*" });
-  if (tabs.length > 0) return tabs[0];
+  const tabs = await chrome.tabs.query({
+    url: ["https://fab.com/*", "https://www.fab.com/*"],
+  });
+
+  // Prefer an already-loaded Fab library tab. Discarded tabs cannot receive messages.
+  const libraryTab = tabs.find((tab) =>
+    tab.status === "complete" &&
+    !tab.discarded &&
+    /\/library(?:[/?#]|$)/.test(tab.url || "")
+  );
+  if (libraryTab) return libraryTab;
+
+  // Otherwise use any loaded Fab tab before opening a fresh library tab.
+  const loadedTab = tabs.find((tab) =>
+    tab.status === "complete" && !tab.discarded
+  );
+  if (loadedTab) return loadedTab;
+
   return chrome.tabs.create({ url: FAB_URL, active: false });
 }
 
