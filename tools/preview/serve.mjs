@@ -1,5 +1,4 @@
 import { createServer } from "node:http";
-import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { dirname, extname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -9,10 +8,10 @@ const DEFAULT_PORT = 4717;
 const EXTENSION_CSP = "script-src 'self'; object-src 'self'";
 const here = dirname(fileURLToPath(import.meta.url));
 export const root = resolve(here, "..", "..");
-export const extensions = ["claimer", "library"].filter((name) => existsSync(join(root, name, "manifest.json")));
+export const extension = "claimer";
 
 const mounts = {
-  ...Object.fromEntries(extensions.map((name) => [name, join(root, name)])),
+  [extension]: join(root, extension),
   preview: here,
 };
 
@@ -23,32 +22,21 @@ const mimeTypes = {
   ".json": "application/json; charset=utf-8",
   ".svg": "image/svg+xml",
   ".png": "image/png",
-  ".jpg": "image/jpeg",
-  ".woff2": "font/woff2",
-  ".txt": "text/plain; charset=utf-8",
 };
 
-export async function readSets() {
-  const sets = [];
-  for (const extension of extensions) {
-    const text = await readFile(join(here, `${extension}.scenarios.json`), "utf8");
-    sets.push({ extension, ...JSON.parse(text) });
-  }
-  return sets;
-}
+export const readSet = async () => JSON.parse(await readFile(join(here, `${extension}.scenarios.json`), "utf8"));
 
-export const scenarioPath = (set, name) => `/${set.extension}/${set.page}?scenario=${encodeURIComponent(name)}`;
+export const scenarioPath = (set, name) => `/${extension}/${set.page}?scenario=${encodeURIComponent(name)}`;
 
-async function dataScript(extension) {
-  const set = (await readSets()).find((entry) => entry.extension === extension);
-  if (!set) return null;
+async function dataScript() {
+  const { scenarios } = await readSet();
   const manifest = JSON.parse(await readFile(join(mounts[extension], "manifest.json"), "utf8"));
-  return `globalThis.previewData = ${JSON.stringify({ extension, manifest, scenarios: set.scenarios })};`;
+  return `globalThis.previewData = ${JSON.stringify({ extension, manifest, scenarios })};`;
 }
 
-function injectStub(html, extension) {
+function injectStub(html) {
   const scripts = [
-    `/preview/data.js?extension=${extension}`,
+    "/preview/data.js",
     "/preview/page/sample.js",
     `/preview/page/${extension}.js`,
     "/preview/page/stub.js",
@@ -57,15 +45,13 @@ function injectStub(html, extension) {
 }
 
 async function indexPage() {
-  const groups = (await readSets()).map((set) => {
-    const links = Object.entries(set.scenarios)
-      .map(([name, scenario]) => `<li><a href="${scenarioPath(set, name)}">${scenario.title}</a></li>`)
-      .join("");
-    return `<section><h2>${set.title}</h2><ul>${links}</ul></section>`;
-  }).join("");
+  const set = await readSet();
+  const links = Object.entries(set.scenarios)
+    .map(([name, scenario]) => `<li><a href="${scenarioPath(set, name)}">${scenario.title}</a></li>`)
+    .join("");
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Preview</title>
 <link rel="stylesheet" href="/claimer/base.css"><link rel="stylesheet" href="/preview/index.css"></head>
-<body><main>${groups}<section><h2>Base</h2><ul><li><a href="/preview/controls.html">Controls</a></li></ul></section></main></body></html>`;
+<body><main><section><h2>${set.title}</h2><ul>${links}</ul></section><section><h2>Base</h2><ul><li><a href="/preview/controls.html">Controls</a></li></ul></section></main></body></html>`;
 }
 
 function findFile(pathname) {
@@ -79,27 +65,22 @@ function findFile(pathname) {
 
 async function answer(request) {
   if (!["GET", "HEAD"].includes(request.method)) return { status: 405 };
-  let url;
   let pathname;
   try {
-    url = new URL(request.url, `http://${HOST}`);
-    pathname = decodeURIComponent(url.pathname);
+    pathname = decodeURIComponent(new URL(request.url, `http://${HOST}`).pathname);
   } catch {
     return { status: 400 };
   }
   if (pathname === "/favicon.ico") return { status: 204 };
   if (pathname === "/") return { status: 200, type: mimeTypes[".html"], body: await indexPage() };
-  if (pathname === "/preview/data.js") {
-    const body = await dataScript(url.searchParams.get("extension"));
-    return body ? { status: 200, type: mimeTypes[".js"], body } : { status: 404 };
-  }
+  if (pathname === "/preview/data.js") return { status: 200, type: mimeTypes[".js"], body: await dataScript() };
   const found = findFile(pathname);
   if (!found) return { status: 404 };
   try {
     const type = mimeTypes[extname(found.file).toLowerCase()] || "application/octet-stream";
     const body = await readFile(found.file);
     const isPage = found.mount !== "preview" && extname(found.file) === ".html";
-    return { status: 200, type, body: isPage ? injectStub(body.toString("utf8"), found.mount) : body };
+    return { status: 200, type, body: isPage ? injectStub(body.toString("utf8")) : body };
   } catch {
     return { status: 404 };
   }

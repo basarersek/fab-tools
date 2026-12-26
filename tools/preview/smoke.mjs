@@ -1,20 +1,16 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { installedBrowsers, launchBrowser, navigate, watchErrors } from "./lib/browser.mjs";
-import { extensions as folders, root } from "./serve.mjs";
+import { extension, root } from "./serve.mjs";
 
 const SETTLE = 2500;
 const DEBUG_EXTENSIONS = "--enable-unsafe-extension-debugging";
 const SCREEN = ["--screen-info={1920x1080}", "--window-size=1280,1000"];
 const ZOOM_STEP = 1.2;
-const POPUP = { folder: "claimer", page: "popup.html", width: 380, height: 600, shell: ".popup", zooms: [1, 1.1, 1.25, 1.5, 2], reach: ["#start", "#advanced > summary"] };
+const POPUP = { page: "popup.html", width: 380, height: 600, shell: ".popup", zooms: [1, 1.1, 1.25, 1.5, 2], reach: ["#start", "#advanced > summary"] };
 const POLL = 100;
 const STEADY_POLLS = 10;
 const POPUP_TIMEOUT = 10000;
-const extensions = [
-  { folder: "claimer", page: "popup.html", required: "#start" },
-  { folder: "library", page: "library.html", required: "#sync" },
-].filter(({ folder }) => folders.includes(folder));
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
 const isExpected = (entry) => {
@@ -38,12 +34,13 @@ async function watchWorker(browser, id) {
   return worker ? watchErrors(await browser.attach(worker.targetId), isExpected) : [];
 }
 
-async function testExtension(browser, { folder, page, required }) {
-  const { id } = await browser.send("Extensions.loadUnpacked", { path: join(root, folder) });
+async function testExtension(browser) {
+  const [required] = POPUP.reach;
+  const { id } = await browser.send("Extensions.loadUnpacked", { path: join(root, extension) });
   const workerErrors = await watchWorker(browser, id);
   const session = await browser.openPage();
   const errors = await watchErrors(session, isExpected);
-  const url = `chrome-extension://${id}/${page}`;
+  const url = `chrome-extension://${id}/${POPUP.page}`;
   await navigate(session, url);
   await sleep(SETTLE);
   const seen = await session.evaluate(`({
@@ -106,7 +103,7 @@ async function testPopup(executable, zoom) {
   const preferences = { partition: { default_zoom_level: { x: Math.log(zoom) / Math.log(ZOOM_STEP) } } };
   const browser = await launchBrowser(executable, [DEBUG_EXTENSIONS, ...SCREEN], preferences);
   try {
-    const { id } = await browser.send("Extensions.loadUnpacked", { path: join(root, POPUP.folder) });
+    const { id } = await browser.send("Extensions.loadUnpacked", { path: join(root, extension) });
     await browser.openPage();
     const worker = await browser.attach((await waitForTarget(browser, isWorkerOf(id), "service worker")).targetId);
     await waitFor(() => worker.evaluate("Boolean(globalThis.chrome?.action?.openPopup)"), "extension API");
@@ -117,7 +114,7 @@ async function testPopup(executable, zoom) {
     await waitForSteadySize(session);
     const percent = Math.round(zoom * 100);
     const { data } = await session.send("Page.captureScreenshot", { format: "png" });
-    const folder = join(root, "dist", "preview", POPUP.folder);
+    const folder = join(root, "dist", "preview", extension);
     await mkdir(folder, { recursive: true });
     await writeFile(join(folder, `real_popup_${percent}.png`), Buffer.from(data, "base64"));
     const seen = await session.evaluate(`${measurePopup}(${JSON.stringify(POPUP.reach)})`);
@@ -129,7 +126,7 @@ async function testPopup(executable, zoom) {
     POPUP.reach.forEach((selector, index) => {
       if (!seen.reached[index]) errors.push(`${selector} cannot be reached`);
     });
-    console.log(`${POPUP.folder} popup at ${percent} percent: ${errors.length ? "failed" : "passed"}, ${seen.width}x${seen.height}`);
+    console.log(`${extension} popup at ${percent} percent: ${errors.length ? "failed" : "passed"}, ${seen.width}x${seen.height}`);
     for (const error of errors) console.log(`  ${error}`);
     return errors.length > 0;
   } finally {
@@ -140,14 +137,10 @@ async function testPopup(executable, zoom) {
 async function testBrowser(executable) {
   const browser = await launchBrowser(executable, [DEBUG_EXTENSIONS]);
   try {
-    let failed = false;
-    for (const extension of extensions) {
-      const errors = await testExtension(browser, extension);
-      failed ||= errors.length > 0;
-      console.log(`${extension.folder}: ${errors.length ? "failed" : "passed"}`);
-      for (const error of errors) console.log(`  ${error}`);
-    }
-    return failed;
+    const errors = await testExtension(browser);
+    console.log(`${extension}: ${errors.length ? "failed" : "passed"}`);
+    for (const error of errors) console.log(`  ${error}`);
+    return errors.length > 0;
   } finally {
     await browser.close();
   }

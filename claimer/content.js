@@ -1,7 +1,7 @@
 // Runs inside fab.com tabs. Does the search and the add to library calls.
 // Requests must come from the fab.com page so the CSRF check passes.
 // Bump with the manifest version so the popup can spot a stale tab.
-const SCRIPT_VERSION = "1.6.0";
+const SCRIPT_VERSION = "1.7.0";
 
 const PROGRESS_KEY = "fabClaimProgress";
 const DONE_KEY = "fabClaimDone";

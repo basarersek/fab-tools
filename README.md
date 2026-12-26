@@ -1,23 +1,21 @@
 <h1 align="center">Fab Tools</h1>
 
 <p align="center">
-  Two unofficial browser extensions for <a href="https://www.fab.com">Fab</a>, for Chrome and Edge.<br>
-  <b>Fab Free Claimer</b> adds free listings to your library.
-  <b>Fab Owned Library</b> keeps a local catalog of what you own.<br>
-  Both exist because Fab makes these two jobs slow by hand.
+  <b>Fab Free Claimer</b> is an unofficial browser extension for <a href="https://www.fab.com">Fab</a>, for Chrome and Edge.<br>
+  It adds free listings to your library, because Fab makes that slow by hand.
 </p>
 
 ## Install
 
-1. Get the extensions from the [latest release](https://github.com/basarersek/fab-tools/releases/latest): one zip per extension. Unzip each into a folder you keep. Or clone this repo and use the `claimer` and `library` folders.
+1. Get the zip from the [latest release](https://github.com/basarersek/fab-tools/releases/latest) and unzip it into a folder you keep. Or clone this repo and use the `claimer` folder.
 2. Open `chrome://extensions` or `edge://extensions`.
 3. Turn on **Developer mode** at the top right.
-4. Click **Load unpacked** and pick the unzipped folder. Repeat for the second extension.
+4. Click **Load unpacked** and pick the unzipped folder.
 5. Log in to [fab.com](https://www.fab.com) in the same browser.
 
-Chrome only installs packed extensions from its Web Store, so these come as zip files. To update, unzip the new release over the old folder and press the reload icon on the extensions page.
+Chrome only installs packed extensions from its Web Store, so this comes as a zip file. To update, unzip the new release over the old folder and press the reload icon on the extensions page.
 
-Both extensions use your Fab login session. Normal free claims and library sync use Fab requests. Limited free claims open Epic's official checkout. The extensions do not save login credentials or purchase tokens.
+The extension uses your Fab login session. Normal free claims use Fab requests. Limited free claims open Epic's official checkout. It does not save login credentials or purchase tokens.
 
 ## Fab Free Claimer
 
@@ -67,11 +65,15 @@ Tip: with **Quixel Megascans only** on, leave **Engines** empty. Most Quixel ite
 4. The button shows **Claimed** and stays disabled when all current assets are owned. Reset clears saved progress but does not remove ownership. A new promotion unlocks the button.
 5. Turn on **Notify me**, the bell on the ticket, for notices about new assets. The popup and toolbar keep their countdowns.
 
-### Version 1.6.0
+### Version 1.7.0
 
-New design for both extensions, in light and dark. Better keyboard use. The popup works at browser zoom. The library page stays fast with thousands of items. Rechecking an unlisted item keeps its title, picture and tags. This release has Fab Free Claimer 1.6.0 and Fab Owned Library 1.5.0.
+Fab Owned Library is no longer part of this project. Fab now shows owned assets properly itself, so the separate library is no longer needed. The last version stays available in [release v1.6.0](https://github.com/basarersek/fab-tools/releases/tag/v1.6.0).
 
-Run `bun test tests/limited.test.js` from the repository folder for local checks. Run `node tools/preview/shoot.mjs` to check both pages in light and dark with sample data and save pictures of them. See [checkout verification](claimer/TESTING.md) for the observed flow and live test result. No build is required.
+An installed copy keeps working but gets no more updates. You can remove it on the extensions page. Removing it deletes its local catalog, so export first if you want to keep it. Your Fab library is not touched.
+
+Fab Free Claimer works the same as in 1.6.0.
+
+Run `bun test tests/limited.test.js` from the repository folder for local checks. Run `node tools/preview/shoot.mjs` to check the popup in light and dark with sample data and save pictures of them. See [checkout verification](claimer/TESTING.md) for the observed flow and live test result. No build is required.
 
 ### Filters
 
@@ -96,111 +98,12 @@ Run `bun test tests/limited.test.js` from the repository folder for local checks
 
 A changed field shows a small arrow that restores its default.
 
-## Fab Owned Library
-
-<p align="center">
-  <img src="docs/library-logo.png" width="64" alt="Fab Owned Library logo">
-</p>
-
-<p align="center">
-  <img src="docs/library.png" width="800" alt="Library page">
-</p>
-
-### Why
-
-Two reasons. The first is finding things again. Once you own a few hundred assets, finding one again on Fab is hard. The library page has no tag filter, no seller filter, and no way to see everything at once. A friend asked for exactly this after giving up on the Fab library. This extension keeps your own catalog in the browser and gives the owned side the kind of filtering Fab only offers on the store side. Narrow by format, license, type, seller, tag, and date added, all at once, and read the result as a grid of images. Picking the right asset out of a thousand stops being a scrolling exercise and becomes a couple of clicks.
-
-The second reason is the JSON itself. A coding agent cannot log in to Fab and browse your library, but it can read a file. Export once and an agent can answer questions across everything you own, pick assets for a scene from your own collection instead of inventing names, or write a script that acts on the list.
-
-### What it does
-
-- Opens a full tab with everything you own on Fab: image, title, seller, type, category, tags, formats, rating, license, acquired date.
-- Search and filter by type, format, license, seller, tag, date added, unlisted status, and mature content. Sort by newest, A to Z, or by type.
-- Click an item for its gallery, facts, and description. Open it on Fab, recheck it, or copy its JSON.
-- Export the filtered list as one JSON file.
-- The catalog lives in your browser. Sync adds only what is new.
-
-### Use
-
-1. Click the extension icon. The library tab opens.
-2. Press **Sync**. The first run reads your whole library and fetches details for every item. Later runs fetch only new items.
-3. Pick types on the picture shelf at the top and use the sidebar for the other filters. Press **Export** at the top right to save the current list as JSON.
-
-### Filters
-
-| Filter | Meaning |
-| --- | --- |
-| Search | Matches title, seller, category, tags, and description. |
-| Types | The picture shelf at the top. Listing type: 3D model, material, and so on. |
-| Status | In library, unlisted, or all. Plus a mature content switch. |
-| Formats | The file formats a product ships, grouped the way Fab groups them. Picking two shows products with either one. |
-| Licenses | The license your copy carries, usually Personal or Professional. |
-| Added since | How recently the product landed in your Fab library. |
-| Sellers | Who published it. |
-| Tags | Fab's own tags. Picking two shows only products carrying both. |
-
-### Sync
-
-| Action | Meaning |
-| --- | --- |
-| Sync | Walks your library list, fetches details only for items not yet in the catalog. Safe to stop and run again. |
-| Full resync | A switch in the settings. Turn it on, then press Sync. Fetches details again for every item. Refreshes tags, images, ratings, and unlisted status. |
-| Recheck | In the detail panel of an item. Asks Fab about that one item now. |
-| Unlisted | The seller unlisted the product. You still own it and can download it on Fab. Pick Unlisted at the top of the sidebar to see these products. |
-
-### Settings
-
-Open them with the settings button at the top right.
-
-| Setting | Default | Meaning |
-| --- | --- | --- |
-| Details at once | 4 | Listing details fetched at the same time. |
-| Wait in ms | 300 | Pause after each group of details. |
-| Cards per page | 300 | Cards drawn before the Show more button. Zero shows all. |
-| Raw data in export | off | Adds the untouched Fab library record to each exported item. |
-| Copy diagnostics | | Copies counts, settings, the log, and one raw library record. Paste it when reporting a problem. |
-| Reset catalog | | Deletes the local catalog. Your Fab library is not touched. Sync again to rebuild. |
-
-### Export format
-
-Every field is plain JSON, so an agent or a script can read it without touching Fab. Point one at the file with a question like "list every rock asset I own with a rating above four" or "group my library by seller and write a summary".
-
-```json
-{
-  "exportedAt": "2026-09-07T10:00:00.000Z",
-  "count": 1,
-  "items": [
-    {
-      "uid": "578d0ceb-5ccb-425f-abd5-e791a21551b6",
-      "title": "African Slate Quarry",
-      "url": "https://www.fab.com/listings/578d0ceb-5ccb-425f-abd5-e791a21551b6",
-      "listingType": "3d-model",
-      "category": { "name": "Mountain", "path": "environments/mountain" },
-      "tags": ["Quarry", "Rock", "Stone"],
-      "seller": "Quixel Megascans",
-      "sellerUrl": "https://www.fab.com/sellers/Quixel%20Megascans",
-      "thumbnail": "https://media.fab.com/image_previews/...jpg",
-      "images": ["https://media.fab.com/image_previews/...jpg"],
-      "formats": ["unreal-engine", "fbx"],
-      "rating": { "average": 4.2, "count": 44 },
-      "isFree": true,
-      "isMature": false,
-      "publishedAt": "2026-08-18T13:03:51.624864Z",
-      "description": "Explore the African wilderness.",
-      "library": { "assetUid": "...", "acquiredAt": "2026-09-06T20:11:02Z", "license": "Professional" },
-      "status": "ok",
-      "syncedAt": "2026-09-07T09:58:41.000Z"
-    }
-  ]
-}
-```
-
 ## Limits and safety
 
-- Fab's terms forbid automated access. Using these tools may put your account at risk. Use them at your own risk.
+- Fab's terms forbid automated access. Using this extension may put your account at risk. Use it at your own risk.
 - The default waits keep requests slow. Do not lower them far.
 - This project is not affiliated with Epic Games or Fab.
 
 ## License
 
-MIT. See [LICENSE](LICENSE). Icons have their own licenses, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+MIT. See [LICENSE](LICENSE).

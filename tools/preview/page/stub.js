@@ -1,6 +1,5 @@
 (() => {
   const STEP_TIMEOUT = 5000;
-  const SESSION_KEY = "previewDatabase";
   const FAB = "https://www.fab.com";
   const parameters = new URLSearchParams(location.search);
   const { extension, manifest, scenarios } = previewData;
@@ -21,7 +20,6 @@
   }
 
   const storageChanged = createEvent();
-  const runtimeMessage = createEvent();
   const stored = new Map();
 
   function announce(changes) {
@@ -62,7 +60,7 @@
     },
   };
 
-  const page = previewPage({ data, storage, sleep, toPage: (message) => runtimeMessage.emit(structuredClone(message), {}, () => {}) });
+  const page = previewPage({ data, storage, sleep });
   for (const [key, value] of Object.entries(page.stored || {})) stored.set(key, value);
 
   const fabTab = { id: 1, windowId: 1, index: 0, active: false, status: "complete", url: `${FAB}/` };
@@ -76,7 +74,6 @@
         getManifest: () => structuredClone(manifest),
         getURL: (path) => new URL(path, `${location.origin}/${extension}/`).href,
         sendMessage: async (message) => page.background?.(structuredClone(message)),
-        onMessage: runtimeMessage,
       },
       storage: { local: storage, onChanged: storageChanged },
       tabs: {
@@ -90,7 +87,6 @@
           return page.content(structuredClone(message));
         },
       },
-      scripting: { executeScript: async () => [] },
     },
   });
 
@@ -107,23 +103,6 @@
     const link = event.target.closest?.("a[href]");
     if (link && /^https?:$/.test(link.protocol) && link.origin !== location.origin) event.preventDefault();
   });
-
-  if (!parameters.has("keep")) localStorage.clear();
-  const lastDatabase = sessionStorage.getItem(SESSION_KEY);
-  if (lastDatabase) indexedDB.deleteDatabase(lastDatabase);
-  const suffix = crypto.randomUUID();
-  const openDatabase = indexedDB.open.bind(indexedDB);
-  indexedDB.open = (database, version) => openDatabase(`${database} ${suffix}`, version);
-  if (page.database) {
-    sessionStorage.setItem(SESSION_KEY, `${page.database.name} ${suffix}`);
-    const request = indexedDB.open(page.database.name, page.database.version);
-    request.onupgradeneeded = () => {
-      const store = request.result.createObjectStore(page.database.store, { keyPath: page.database.keyPath });
-      for (const item of page.database.items) store.put(item);
-    };
-    request.onsuccess = () => request.result.close();
-    request.onerror = () => console.error(`Sample catalog failed: ${request.error?.message}`);
-  }
 
   async function until(check, label) {
     const deadline = Date.now() + STEP_TIMEOUT;
@@ -143,15 +122,8 @@
       await until(() => !element.disabled, `${selector} to be enabled`);
       (document.contains(element) ? element : await findElement(selector)).click();
     },
-    fill: async (selector, step) => {
-      const element = await findElement(selector);
-      element.value = step.value;
-      element.dispatchEvent(new Event("input", { bubbles: true }));
-      element.dispatchEvent(new Event("change", { bubbles: true }));
-    },
     focus: async (selector) => (await findElement(selector)).focus(),
     see: (selector) => until(() => document.querySelector(selector)?.checkVisibility(), selector),
-    held: () => until(() => page.held?.(), "the sync to hold"),
     wait: (ms) => sleep(ms),
   };
 

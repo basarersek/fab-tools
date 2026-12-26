@@ -1,11 +1,10 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { installedBrowsers, launchBrowser, navigate, watchErrors } from "./lib/browser.mjs";
-import { extensions, readSets, root, scenarioPath, startServer } from "./serve.mjs";
+import { extension, readSet, root, scenarioPath, startServer } from "./serve.mjs";
 
 const WORKERS = 4;
 const MIN_CONTRAST = 4.5;
-const MISSING_PICTURE = "/preview/thumbs/missing.jpg";
 const themes = ["light", "dark"];
 const output = join(root, "dist", "preview");
 const checks = await readFile(new URL("./lib/checks.js", import.meta.url), "utf8");
@@ -30,12 +29,11 @@ async function listJobs(words) {
     const label = `${job.folder} ${job.name} ${job.sizeName} ${job.theme}`;
     if (words.every((word) => label.includes(word))) jobs.push({ ...job, label });
   };
-  for (const set of await readSets()) {
-    for (const [name, scenario] of Object.entries(set.scenarios)) {
-      for (const [sizeName, size] of Object.entries(scenario.sizes || set.sizes)) {
-        for (const theme of themes) {
-          add({ folder: set.extension, name, sizeName, size, theme, path: scenarioPath(set, name), maxHeight: set.maxHeight });
-        }
+  const set = await readSet();
+  for (const [name, scenario] of Object.entries(set.scenarios)) {
+    for (const [sizeName, size] of Object.entries(scenario.sizes || set.sizes)) {
+      for (const theme of themes) {
+        add({ folder: extension, name, sizeName, size, theme, path: scenarioPath(set, name), maxHeight: set.maxHeight });
       }
     }
   }
@@ -60,7 +58,7 @@ async function forceStates(session) {
 async function shoot(browser, context, origin, job) {
   const session = await browser.openPage(context);
   try {
-    const errors = await watchErrors(session, (entry) => entry.url?.endsWith(MISSING_PICTURE));
+    const errors = await watchErrors(session);
     const [width, height, scale] = job.size;
     await session.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: scale, mobile: false });
     await session.send("Emulation.setFocusEmulationEnabled", { enabled: true });
@@ -81,19 +79,12 @@ async function shoot(browser, context, origin, job) {
   }
 }
 
-async function compareBase() {
-  const [first, ...others] = await Promise.all(extensions.map((folder) => readFile(join(root, folder, "base.css"))));
-  return others.every((file) => file.equals(first)) ? [] : [`base.css is not the same file in ${extensions.join(" and ")}`];
-}
-
 async function main() {
   const jobs = await listJobs(process.argv.slice(2));
   if (!jobs.length) throw new Error("No scenario matches these words.");
   const [executable] = installedBrowsers();
   if (!executable) throw new Error("Neither Edge nor Chrome is installed.");
   const failures = new Map();
-  const baseProblems = await compareBase();
-  if (baseProblems.length) failures.set("shared files", baseProblems);
   const total = jobs.length;
   const server = await startServer(0);
   let browser;

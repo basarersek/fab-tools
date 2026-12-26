@@ -23,7 +23,6 @@
 
   --radius-small: 2px;
   --radius: 3px;
-  --radius-large: 4px;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -104,8 +103,6 @@ body {
 
 h1,
 h2,
-h3,
-legend,
 .label {
   margin: 0;
   padding: 0;
@@ -114,8 +111,7 @@ legend,
 
 button,
 input,
-select,
-textarea {
+select {
   margin: 0;
   font: inherit;
   color: inherit;
@@ -140,14 +136,13 @@ small {
   font-variant-numeric: tabular-nums;
 }
 
-a,
-.link {
+a {
   color: inherit;
   text-decoration: underline var(--hairline) var(--edge);
   text-underline-offset: var(--line-drop);
 }
 
-:is(a, .link):hover {
+a:hover {
   text-decoration-color: currentColor;
 }
 
@@ -243,7 +238,7 @@ a,
   --rim: var(--text);
 }
 
-.btn:is(:active, [aria-pressed="true"], [aria-expanded="true"]) {
+.btn:is(:active, [aria-expanded="true"]) {
   --body: var(--fill-strong);
   --rim: var(--text);
   --left: var(--tag-press);
@@ -269,7 +264,7 @@ a,
   color: var(--text-soft);
 }
 
-.btn.plain:is(:hover, :active, [aria-pressed="true"], [aria-expanded="true"]) {
+.btn.plain:is(:hover, :active) {
   color: var(--text);
 }
 
@@ -307,7 +302,6 @@ a,
 }
 
 .icon-btn:active,
-.icon-btn[aria-pressed="true"],
 .icon-btn[aria-expanded="true"] {
   background: var(--fill-strong);
   color: var(--text);
@@ -430,11 +424,6 @@ select.input {
 .check > span,
 .switch > span {
   min-width: 0;
-}
-
-.check > small,
-.switch > small {
-  margin-left: auto;
 }
 
 .check > input,

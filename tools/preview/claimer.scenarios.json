@@ -321,7 +321,7 @@
       "data": {
         "limited": "open",
         "dropInHours": 100.4,
-        "startError": "Tab runs claimer 1.4.0, popup is 1.6.0. Reload the fab.com tab and start again."
+        "startError": "Tab runs claimer 1.4.0, popup is 1.7.0. Reload the fab.com tab and start again."
       },
       "steps": [
         {
@@ -644,7 +644,7 @@
       "data": {
         "limited": "open",
         "dropInHours": 100.4,
-        "startError": "Tab runs claimer 1.4.0, popup is 1.6.0. Reload the fab.com tab and start again."
+        "startError": "Tab runs claimer 1.4.0, popup is 1.7.0. Reload the fab.com tab and start again."
       },
       "steps": [
         {
@@ -703,7 +703,7 @@
             "Skipped 9: 9 cut by your filters, 0 claimed in an earlier run, 0 not free, 0 sent twice by Fab."
           ]
         },
-        "startError": "Tab runs claimer 1.4.0, popup is 1.6.0. Reload the fab.com tab and start again."
+        "startError": "Tab runs claimer 1.4.0, popup is 1.7.0. Reload the fab.com tab and start again."
       },
       "steps": [
         {

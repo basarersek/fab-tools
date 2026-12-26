@@ -30,6 +30,6 @@ The limited claim run changed RPG Crafting and Environment VFX from `acquired: f
 
 The last button changes also prevent a brief enabled state during startup and after completion. Reload the extension and Fab to load these last changes.
 
-The current versions are Fab Free Claimer 1.6.0 and Fab Owned Library 1.5.0. The live results on this page are from earlier versions. Release archives contain the extension files without a build step.
+The current version is Fab Free Claimer 1.7.0. The live results on this page are from earlier versions. The release archive contains the extension files without a build step.
 
 Normal claims added 15 assets in Chrome. Atmospheric Skybox returned HTTP 500; its server error remains unresolved. Start checks cover an unavailable background and stale tabs without duplicate injection. Rating checks cover five stars with at least five ratings using the current Fab response shape.

@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { installedBrowsers, launchBrowser } from "./lib/browser.mjs";
-import { extensions, root } from "./serve.mjs";
+import { extension, root } from "./serve.mjs";
 
 const SCALE = 2;
 const START_SIZE = 800;
@@ -44,12 +44,10 @@ async function readShot({ picture, label }, theme) {
 }
 
 async function readIcons({ sizes, toolbars }) {
-  const files = sizes.flatMap((size) => extensions.map((folder) => join(root, folder, "icons", `icon${size}.png`)));
+  const files = sizes.map((size) => join(root, extension, "icons", `icon${size}.png`));
   const images = await Promise.all(files.map((file) => readFile(file, "base64")));
   return toolbars.map(({ label, color }) => ({ label, toolbar: color, images }));
 }
-
-const isAvailable = ({ shots = [] }) => shots.every(({ picture }) => extensions.includes(picture.split("/")[0]));
 
 async function buildSheet(browser, styles, { name, theme, scale = SCALE, stacked = false, shots, icons }) {
   const loaded = icons ? await readIcons(icons) : await Promise.all(shots.map((shot) => readShot(shot, theme)));
@@ -75,11 +73,11 @@ async function buildSheet(browser, styles, { name, theme, scale = SCALE, stacked
 async function main() {
   const words = process.argv.slice(2);
   const sheets = JSON.parse(await readFile(new URL("./sheets.json", import.meta.url), "utf8"))
-    .filter((sheet) => isAvailable(sheet) && words.every((word) => sheet.name.includes(word)));
+    .filter((sheet) => words.every((word) => sheet.name.includes(word)));
   if (!sheets.length) throw new Error("No sheet matches these words.");
   const [executable] = installedBrowsers();
   if (!executable) throw new Error("Neither Edge nor Chrome is installed.");
-  const styles = (await Promise.all([join(root, "claimer", "base.css"), new URL("./sheet.css", import.meta.url)]
+  const styles = (await Promise.all([join(root, extension, "base.css"), new URL("./sheet.css", import.meta.url)]
     .map((file) => readFile(file, "utf8")))).join("\n");
   await mkdir(output, { recursive: true });
   const browser = await launchBrowser(executable);

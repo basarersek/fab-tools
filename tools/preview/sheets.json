@@ -44,38 +44,6 @@
     ]
   },
   {
-    "name": "library_dark",
-    "theme": "dark",
-    "scale": 1,
-    "stacked": true,
-    "shots": [
-      {
-        "picture": "library/normal_1600x1000",
-        "label": "Library"
-      },
-      {
-        "picture": "library/detail_1600x1000",
-        "label": "Item open"
-      }
-    ]
-  },
-  {
-    "name": "library_light",
-    "theme": "light",
-    "scale": 1,
-    "stacked": true,
-    "shots": [
-      {
-        "picture": "library/normal_1600x1000",
-        "label": "Library"
-      },
-      {
-        "picture": "library/detail_1600x1000",
-        "label": "Item open"
-      }
-    ]
-  },
-  {
     "name": "logos",
     "theme": "light",
     "scale": 1,

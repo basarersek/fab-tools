@@ -194,7 +194,7 @@ test("normal Start runs without a background lock and keeps rating filters", asy
       } } } },
   });
   vm.runInContext(content, context);
-  const message = { type: "start", minVersion: "1.6.0", runnerTabId: 7,
+  const message = { type: "start", minVersion: "1.7.0", runnerTabId: 7,
     filters: { mode: "search", listingTypes: ["3d-model"], channels: [], minRating: 5, minRatingCount: 5,
       batchPages: 1, parallelPages: 1, parallelChecks: 1, paceMinSec: 0, paceMaxSec: 0 } };
   let answer;
@@ -222,7 +222,7 @@ async function popupHarness() {
   const context = vm.createContext({ console, setTimeout, clearTimeout, setInterval, clearInterval,
     document: { getElementById: field, querySelectorAll: () => [], body: { dataset: {} } },
     FabLimited: { promotion: async () => ({ uids: [uid] }), owned: async () => [] },
-    chrome: { runtime: { getManifest: () => ({ version: "1.6.0" }), sendMessage: async () => ({ when: 0 }) },
+    chrome: { runtime: { getManifest: () => ({ version: "1.7.0" }), sendMessage: async () => ({ when: 0 }) },
       scripting: { executeScript: async () => {} },
       tabs: { query: async () => [{ id: 1, url: "https://www.fab.com/" }], sendMessage: async () => ({ ok: true, running: false, revision: 2 }) },
       storage: { local: { get: async () => ({}), set: async () => {} }, onChanged: { addListener() {} } } },
