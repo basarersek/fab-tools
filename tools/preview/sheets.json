@@ -1,0 +1,105 @@
+[
+  {
+    "name": "claimer_dark",
+    "theme": "dark",
+    "shots": [
+      {
+        "picture": "claimer/idle_380x600",
+        "label": "Ready"
+      },
+      {
+        "picture": "claimer/claiming_380x600",
+        "label": "Claiming"
+      },
+      {
+        "picture": "claimer/limited_claimed_380x600",
+        "label": "Limited time free claimed"
+      },
+      {
+        "picture": "claimer/paused_filters_380x600",
+        "label": "Paused, filters open"
+      }
+    ]
+  },
+  {
+    "name": "claimer_light",
+    "theme": "light",
+    "shots": [
+      {
+        "picture": "claimer/idle_380x600",
+        "label": "Ready"
+      },
+      {
+        "picture": "claimer/claiming_380x600",
+        "label": "Claiming"
+      },
+      {
+        "picture": "claimer/limited_claimed_380x600",
+        "label": "Limited time free claimed"
+      },
+      {
+        "picture": "claimer/paused_filters_380x600",
+        "label": "Paused, filters open"
+      }
+    ]
+  },
+  {
+    "name": "library_dark",
+    "theme": "dark",
+    "scale": 1,
+    "stacked": true,
+    "shots": [
+      {
+        "picture": "library/normal_1600x1000",
+        "label": "Library"
+      },
+      {
+        "picture": "library/detail_1600x1000",
+        "label": "Item open"
+      }
+    ]
+  },
+  {
+    "name": "library_light",
+    "theme": "light",
+    "scale": 1,
+    "stacked": true,
+    "shots": [
+      {
+        "picture": "library/normal_1600x1000",
+        "label": "Library"
+      },
+      {
+        "picture": "library/detail_1600x1000",
+        "label": "Item open"
+      }
+    ]
+  },
+  {
+    "name": "logos",
+    "theme": "light",
+    "scale": 1,
+    "stacked": true,
+    "icons": {
+      "sizes": [
+        128,
+        32,
+        16
+      ],
+      "toolbars": [
+        {
+          "label": "Light toolbar",
+          "color": "#f3f4f6"
+        },
+        {
+          "label": "Grey toolbar",
+          "color": "#a7abb1"
+        },
+        {
+          "label": "Dark toolbar",
+          "color": "#202124"
+        }
+      ]
+    }
+  }
+]

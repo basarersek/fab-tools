@@ -2,15 +2,36 @@ const PROGRESS_KEY = "fabClaimProgress";
 const DONE_KEY = "fabClaimDone";
 const FILTERS_KEY = "fabClaimFilters";
 const EXT_VERSION = chrome.runtime.getManifest().version;
-const LIMITED_FREE_KEY = "fabLimitedFree";
-const LIMITED_EXPLAIN = "Claims everything on fab.com/limited-time-free, Professional license when free";
+const LIMITED_EXPLAIN = "Claims everything on the limited time free page. Takes the Professional license when it is free.";
 const FAB_URL = "https://www.fab.com/";
 const CONTENT_SCRIPT_RETRIES = 10;
+const TOOLTIP_DELAY = 400;
+const TOOLTIP_MARGIN = 8;
+const TOOLTIP_GAP = 6;
+const LOG_END_SLACK = 24;
+const SECOND = 1000;
+const MINUTE = 60 * SECOND;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+const RESULTS = ["added", "owned", "skipped", "failed"];
+const NO_PROGRESS = { found: 0, index: 0, added: 0, owned: 0, skipped: 0, failed: 0, log: [] };
 let startPending = false;
 let activeRun = false;
 let limitedOwned = false;
 let limitedChecking = true;
 let limitedCheck = 0;
+let limitedCount = 0;
+let limitedError = "";
+let limitedStep = "";
+let runMode = "";
+let dropState = "unknown";
+let stopPending = false;
+let resetPending = false;
+let hasProgress = false;
+let hasDone = false;
+let focusReturn = null;
+let shownPhase = "";
+let shownLog = [];
 
 const fieldIds = [
   "query", "quixelOnly", "minRating", "minRatingCount", "hideMature", "watchLimited",
@@ -22,28 +43,54 @@ const groupBoxes = (name) => [...document.querySelectorAll(`input[name="${name}"
 const clampInt = (id, min, max, fallback) =>
   Math.min(max, Math.max(min, Math.round(Number(field(id).value) || fallback)));
 
-// ---------- advanced section: the toggle only shows or hides it ----------
+const capitalize = (name) => name[0].toUpperCase() + name.slice(1);
 
-field("advanced").addEventListener("change", () => {
-  field("advancedSection").hidden = !field("advanced").checked;
-});
-
-for (const button of document.querySelectorAll(".reset-field")) {
-  button.addEventListener("click", () => {
-    field(button.dataset.target).value = defaults[button.dataset.target];
-  });
+function setText(id, text) {
+  const element = field(id);
+  if (element.textContent !== String(text)) element.textContent = text;
 }
 
-// ---------- stars ----------
+function setView(name) {
+  field("viewFilters").checked = name === "filters";
+  field("viewActivity").checked = name === "activity";
+  field("filters").hidden = name !== "filters";
+  field("activity").hidden = name !== "activity";
+  if (name === "activity") scrollLogToEnd();
+}
+
+for (const choice of document.querySelectorAll('input[name="view"]')) {
+  choice.addEventListener("change", () => setView(choice.value));
+}
+
+field("advanced").addEventListener("toggle", () => {
+  if (field("advanced").open) field("advanced").scrollIntoView({ block: "end" });
+});
+
+const resetButtons = [...document.querySelectorAll("button[data-target]")];
+
+function paintResets() {
+  for (const button of resetButtons) {
+    button.hidden = Number(field(button.dataset.target).value) === defaults[button.dataset.target];
+  }
+}
+
+for (const button of resetButtons) {
+  const input = field(button.dataset.target);
+  input.addEventListener("input", paintResets);
+  button.addEventListener("click", () => {
+    input.value = defaults[button.dataset.target];
+    paintResets();
+    input.focus();
+  });
+}
 
 function paintStars(value) {
   for (const star of document.querySelectorAll(".star")) {
     star.classList.toggle("filled", Number(star.dataset.value) <= value);
-    star.setAttribute("aria-checked", Number(star.dataset.value) === value);
+    star.setAttribute("aria-pressed", Number(star.dataset.value) === value);
   }
 }
 
-// Click the current star again to clear the filter.
 field("stars").addEventListener("click", (event) => {
   const star = event.target.closest(".star");
   if (!star) return;
@@ -53,46 +100,60 @@ field("stars").addEventListener("click", (event) => {
   paintStars(next);
 });
 
-// ---------- tooltip ----------
-
 const tooltip = field("tooltip");
 let tooltipTimer = null;
+let tooltipOwner = null;
 
-// Centered above the label, kept inside the popup, below when there is no room above.
-function showTooltip(target) {
+function showTooltip(target, described) {
+  hideTooltip();
   tooltip.textContent = target.dataset.tip;
   tooltip.hidden = false;
-  const margin = 8;
   const box = target.getBoundingClientRect();
   const bubble = tooltip.getBoundingClientRect();
   const centered = box.left + box.width / 2 - bubble.width / 2;
-  const left = Math.max(margin, Math.min(centered, window.innerWidth - margin - bubble.width));
-  const above = box.top - bubble.height - 6;
-  const top = above < margin ? box.bottom + 6 : above;
+  const left = Math.max(TOOLTIP_MARGIN, Math.min(centered, window.innerWidth - TOOLTIP_MARGIN - bubble.width));
+  const above = box.top - bubble.height - TOOLTIP_GAP;
+  const top = above < TOOLTIP_MARGIN ? box.bottom + TOOLTIP_GAP : above;
   tooltip.style.left = `${left}px`;
   tooltip.style.top = `${top}px`;
+  tooltipOwner = described;
+  tooltipOwner?.setAttribute("aria-describedby", "tooltip");
 }
 
-for (const target of document.querySelectorAll(".tip")) {
+function hideTooltip() {
+  clearTimeout(tooltipTimer);
+  tooltip.hidden = true;
+  tooltipOwner?.removeAttribute("aria-describedby");
+  tooltipOwner = null;
+}
+
+for (const target of document.querySelectorAll("[data-tip]")) {
+  let pressed = false;
   target.addEventListener("mouseenter", () => {
-    tooltipTimer = setTimeout(() => showTooltip(target), 400);
-  });
-  target.addEventListener("mouseleave", () => {
     clearTimeout(tooltipTimer);
-    tooltip.hidden = true;
+    tooltipTimer = setTimeout(() => showTooltip(target), TOOLTIP_DELAY);
   });
+  target.addEventListener("mouseleave", hideTooltip);
+  target.addEventListener("pointerdown", () => {
+    pressed = true;
+    hideTooltip();
+  });
+  target.addEventListener("click", () => {
+    pressed = false;
+  });
+  target.addEventListener("focusin", (event) => {
+    if (!pressed && event.target.matches(":focus-visible")) showTooltip(target, event.target);
+    pressed = false;
+  });
+  target.addEventListener("focusout", hideTooltip);
 }
 
-// ---------- select all or none in a chip group ----------
-
-for (const button of document.querySelectorAll(".link[data-group]")) {
+for (const button of document.querySelectorAll("button[data-group]")) {
   button.addEventListener("click", () => {
     const checked = button.dataset.select === "all";
     for (const box of groupBoxes(button.dataset.group)) box.checked = checked;
   });
 }
-
-// ---------- filters ----------
 
 function readFilters() {
   return {
@@ -119,6 +180,7 @@ function writeFilters(filters) {
     else input.value = filters[id] ?? defaults[id] ?? "";
   }
   paintStars(Number(filters.minRating) || 0);
+  paintResets();
   for (const name of ["listingTypes", "channels"]) {
     const chosen = new Set(filters[name] || []);
     for (const box of groupBoxes(name)) box.checked = chosen.has(box.value);
@@ -130,12 +192,9 @@ async function restoreFilters() {
   if (stored[FILTERS_KEY]) writeFilters(stored[FILTERS_KEY]);
 }
 
-// The watch toggle saves at once so the background checker sees it without a run.
 field("watchLimited").addEventListener("change", async () => {
   await chrome.storage.local.set({ [FILTERS_KEY]: readFilters() });
 });
-
-// ---------- fab.com tab ----------
 
 async function getFabTab(create = true) {
   const tabs = await chrome.tabs.query({ url: "https://www.fab.com/*" });
@@ -148,7 +207,6 @@ async function getFabTab(create = true) {
   return chrome.tabs.create({ url: FAB_URL, active: false });
 }
 
-// The manifest loads scripts. Only a loading tab needs time before it can answer.
 async function sendToFab(message, create = true) {
   const tab = await getFabTab(create);
   if (!tab) throw new Error("No fab.com tab open yet.");
@@ -169,69 +227,141 @@ async function sendToFab(message, create = true) {
   throw new Error("No answer from the fab.com tab. Reload it and try again.");
 }
 
-// ---------- progress display ----------
+function setStatus(text, tone = "", announce = true) {
+  setText("status", text);
+  field("status").dataset.tone = tone;
+  if (announce) setText("announce", text);
+}
 
-const iconByPhase = { collecting: "busy", claiming: "busy", action: "paused", error: "stopped" };
+const formatFound = (progress) => `${progress.found}${progress.moreToFind ? "+" : ""}`;
 
-function setPhase(phase) {
-  const label = phase[0].toUpperCase() + phase.slice(1);
-  field("phase").dataset.tip = label;
-  field("phase").setAttribute("aria-label", label);
-  field("phaseIcon").setAttribute("href", `#s-${iconByPhase[phase] || phase}`);
-  document.body.dataset.phase = phase;
+function findRunError(log) {
+  const line = log.slice(-3).find((entry) => /^(Error: |Limited claim stopped: |Not logged in)/.test(entry));
+  if (!line) return "";
+  return line.includes("CSRF") ? "Log in to fab.com, then press Start again." : line.replace(/^(Error|Limited claim stopped): /, "");
+}
+
+function describeRun(progress) {
+  const place = `${progress.index} of ${formatFound(progress)}`;
+  if (progress.running && stopPending) return ["Stopping after the current item"];
+  switch (progress.phase) {
+    case "idle": return ["Ready"];
+    case "collecting": return [`Collecting listings, ${formatFound(progress)} found`];
+    case "paused": return [`Paused at ${place}`, "warn"];
+    case "action": return ["Open the Fab checkout tab and finish the check there.", "warn"];
+    case "stopped": return [`Stopped at ${place}`];
+    case "finished":
+    case "error": {
+      const reason = findRunError(progress.log);
+      if (reason) return [reason, "bad"];
+      if (progress.failed) return [`Finished, ${progress.failed} failed`, "bad"];
+      return [`Finished, ${progress.added} added`, "good"];
+    }
+    default: return [progress.found ? `Claiming, ${place} done` : "Claiming"];
+  }
+}
+
+function paintResults(progress) {
+  const done = RESULTS.reduce((sum, name) => sum + progress[name], 0);
+  const total = done + Math.max(0, progress.found - progress.index);
+  field("results").dataset.shown = activeRun || total > 0;
+  let reached = 0;
+  for (const name of RESULTS) {
+    reached += progress[name];
+    field(`bar${capitalize(name)}`).style.transform = `scaleX(${total ? reached / total : 0})`;
+    setText(`count${capitalize(name)}`, progress[name]);
+  }
+}
+
+function scrollLogToEnd() {
+  const box = field("log");
+  box.scrollTop = box.scrollHeight;
+}
+
+function countDropped(previous, next) {
+  let dropped = 0;
+  while (previous.slice(dropped).some((line, index) => line !== next[index])) dropped++;
+  return dropped;
+}
+
+function createLogLine(text) {
+  const line = document.createElement("p");
+  line.textContent = text;
+  if (/: failed\b|^Error: |^Limited claim stopped: |^Not logged in/.test(text)) line.className = "bad";
+  else if (!/: (added|ownership verified) \(/.test(text)) line.className = "note";
+  return line;
+}
+
+function paintLog(lines) {
+  const dropped = countDropped(shownLog, lines);
+  const fresh = lines.slice(shownLog.length - dropped);
+  if (!dropped && !fresh.length) return;
+  const box = field("log");
+  const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < LOG_END_SLACK;
+  for (let index = 0; index < dropped; index++) box.firstElementChild.remove();
+  box.append(...fresh.map(createLogLine));
+  shownLog = [...lines];
+  box.hidden = !lines.length;
+  field("logEmpty").hidden = lines.length > 0;
+  if (atEnd) scrollLogToEnd();
+}
+
+const isUsable = (button) => !button.hidden && !button.disabled;
+
+function returnFocus() {
+  if (!focusReturn || startPending || resetPending) return;
+  const isLost = [document.body, focusReturn, null].includes(document.activeElement);
+  const running = field("activity").hidden || field("log").hidden ? "viewActivity" : "log";
+  if (isLost) (isUsable(focusReturn) ? focusReturn : field(activeRun ? running : "start")).focus();
+  focusReturn = null;
+}
+
+function paintButtons() {
+  const buttons = ["start", "reset", "pauseResume", "stop", "claimLimited"].map(field);
+  const focused = buttons.find((button) => button === document.activeElement);
+  const [start, reset, pause, stop] = buttons;
+  start.hidden = activeRun;
+  start.disabled = startPending || activeRun || resetPending;
+  reset.hidden = activeRun || !(hasProgress || hasDone);
+  reset.disabled = startPending || resetPending;
+  pause.hidden = !activeRun || runMode === "limited";
+  pause.disabled = !activeRun || runMode === "limited" || stopPending;
+  stop.hidden = !activeRun;
+  stop.disabled = !activeRun || stopPending;
+  paintLimitedButton();
+  if (focused && !isUsable(focused)) focusReturn = focused;
+  returnFocus();
 }
 
 function render(progress) {
+  const wasActive = activeRun;
+  const shown = progress || { ...NO_PROGRESS, phase: "idle" };
   activeRun = Boolean(progress?.running);
+  hasProgress = Boolean(progress);
+  runMode = progress?.mode || "";
+  if (!activeRun) stopPending = false;
   if (progress?.mode === "limited" && progress.phase === "finished" && progress.found > 0 &&
     progress.index === progress.found && progress.added + progress.owned === progress.found) limitedOwned = true;
-  const startButton = field("start");
-  const pauseButton = field("pauseResume");
-  if (!progress) {
-    setPhase("idle");
-    field("status").textContent = "Ready";
-    field("barFill").style.width = "0";
-    startButton.disabled = startPending;
-    paintLimitedButton();
-    pauseButton.disabled = true;
-    field("stop").disabled = true;
-    updateLimitedState();
-    return;
-  }
-
-  setPhase(progress.phase);
-  const claiming = progress.phase !== "collecting";
-  const found = `${progress.found}${progress.moreToFind ? "+" : ""}`;
-  field("status").textContent = claiming
-    ? `${progress.index} of ${found} listings`
-    : `Collecting listings... ${found} found`;
-  const percent = claiming && progress.found ? (progress.index / progress.found) * 100 : 0;
-  field("barFill").style.width = `${percent}%`;
-
-  field("countAdded").textContent = progress.added;
-  field("countOwned").textContent = progress.owned;
-  field("countSkipped").textContent = progress.skipped;
-  field("countFailed").textContent = progress.failed;
-
-  startButton.disabled = startPending || progress.running;
-  paintLimitedButton();
-  pauseButton.disabled = !progress.running || progress.mode === "limited";
-  field("stop").disabled = !progress.running;
-  pauseButton.textContent = progress.phase === "paused" ? "Resume" : "Pause";
-
-  if (progress.phase === "action") field("status").textContent = "Action needed in the Fab checkout tab.";
-
-  const logBox = field("log");
-  logBox.textContent = progress.log.join("\n");
-  logBox.scrollTop = logBox.scrollHeight;
-  if (!progress.running) updateLimitedState();
+  limitedStep = activeRun && runMode === "limited" && progress.found
+    ? `${Math.min(progress.index + 1, progress.found)} of ${progress.found}` : "";
+  document.body.dataset.phase = shown.phase;
+  const [text, tone] = describeRun(shown);
+  setStatus(text, tone, shown.phase !== shownPhase);
+  shownPhase = shown.phase;
+  paintResults(shown);
+  paintLog(shown.log);
+  field("pauseResume").textContent = shown.phase === "paused" ? "Resume" : "Pause";
+  field("pauseResume").classList.toggle("primary", shown.phase === "paused");
+  if (activeRun && !wasActive) setView("activity");
+  paintButtons();
+  if (!activeRun) updateLimitedState();
 }
 
 async function refresh() {
-  const stored = await chrome.storage.local.get(PROGRESS_KEY);
+  const stored = await chrome.storage.local.get([PROGRESS_KEY, DONE_KEY]);
+  hasDone = Boolean(stored[DONE_KEY]?.length);
   let progress = stored[PROGRESS_KEY];
   try {
-    // Storage may say idle while the tab still runs, after a Reset or a reload.
     const pong = await sendToFab({ type: "ping" }, false);
     if (!pong?.running && progress?.running) {
       progress = { ...progress, running: false, phase: "stopped" };
@@ -240,29 +370,43 @@ async function refresh() {
     if (pong?.running && !progress?.running) {
       progress = {
         running: true, phase: "claiming", found: 0, index: 0, moreToFind: false,
-        added: 0, owned: 0, skipped: 0, failed: 0, log: ["Claim running in the fab tab."],
+        added: 0, owned: 0, skipped: 0, failed: 0, log: ["A claim is running in the Fab tab."],
       };
     }
-  } catch {
-    // No fab tab yet. Stored progress stands.
-  }
+  } catch {}
   render(progress);
 }
 
 chrome.storage.onChanged.addListener((changes) => {
+  if (changes[DONE_KEY]) hasDone = Boolean(changes[DONE_KEY].newValue?.length);
   if (changes[PROGRESS_KEY]) {
     render(changes[PROGRESS_KEY].newValue);
-    if (!changes[PROGRESS_KEY].newValue?.running) updateLimitedState();
   } else if (changes[DONE_KEY]) {
+    paintButtons();
     updateLimitedState();
   }
 });
 
+function describeTicket() {
+  if (activeRun && runMode === "limited") return { state: "claiming", text: "Claiming", count: limitedStep };
+  const count = limitedCount ? `${limitedCount} ${limitedCount === 1 ? "item" : "items"}` : "";
+  if (limitedOwned) return { state: "claimed", text: "Claimed", count, tip: "Every current limited time item is in your library." };
+  if (startPending || activeRun) return { state: "busy", text: "Claim", count, tip: "Available again when the current run ends." };
+  if (limitedChecking) return { state: "checking", text: "Checking", count: "" };
+  return { state: "open", text: "Claim", count, tip: limitedError || LIMITED_EXPLAIN };
+}
+
 function paintLimitedButton() {
-  const button = field("claimLimited");
-  button.disabled = startPending || activeRun || limitedOwned || limitedChecking;
-  button.textContent = limitedOwned ? "Limited free claimed" : "Claim limited time free";
-  button.title = limitedOwned ? "Every current promotional asset is in your library." : LIMITED_EXPLAIN;
+  const { state, text, count, tip } = describeTicket();
+  const locked = startPending || activeRun || limitedOwned || limitedChecking || resetPending;
+  field("claimLimited").disabled = locked;
+  field("start").classList.toggle("primary", locked);
+  field("ticket").dataset.state = state;
+  field("claimSide").dataset.tip = tip || LIMITED_EXPLAIN;
+  setText("claimText", text);
+  setText("claimCount", count);
+  field("claimCount").hidden = !count;
+  paintDrop();
 }
 
 async function updateLimitedState() {
@@ -274,74 +418,95 @@ async function updateLimitedState() {
     const current = await FabLimited.promotion();
     const owned = await FabLimited.owned(current.uids);
     if (check !== limitedCheck || startPending || activeRun) return;
+    limitedCount = current.uids.length;
+    limitedError = "";
     limitedOwned = current.uids.length > 0 && owned.length === current.uids.length;
   } catch (error) {
     if (check !== limitedCheck || startPending || activeRun) return;
     limitedOwned = false;
-    field("claimLimited").title = error.message;
+    limitedError = error.message;
   }
   limitedChecking = false;
   paintLimitedButton();
 }
 
-// ---------- next drop countdown ----------
+function paintDrop() {
+  const titles = {
+    unknown: "Limited time free",
+    counting: limitedOwned ? "Next limited time free in" : "Limited time free, ends in",
+    passed: "Limited time free",
+  };
+  field("ticket").dataset.drop = dropState;
+  setText("dropTitle", titles[dropState]);
+  field("dropTime").hidden = dropState !== "counting";
+  field("dropNote").hidden = dropState !== "passed";
+  setText("dropNote", limitedOwned ? "New items soon" : "New items are out");
+}
+
+function paintCountdown(ms) {
+  const pad = (value) => String(value).padStart(2, "0");
+  setText("dropDays", Math.floor(ms / DAY));
+  setText("dropHours", pad(Math.floor(ms / HOUR) % 24));
+  setText("dropMinutes", pad(Math.floor(ms / MINUTE) % 60));
+  setText("dropSeconds", pad(Math.floor(ms / SECOND) % 60));
+}
+
+function setDropState(state) {
+  if (dropState === state) return;
+  dropState = state;
+  paintDrop();
+}
 
 async function refreshDrop() {
-  const el = field("dropEta");
   try {
     const res = await chrome.runtime.sendMessage({ type: "getDrop" });
     const when = res?.when || 0;
     if (!when || when < Date.now()) {
-      el.hidden = true;
+      setDropState("unknown");
       return;
     }
-    el.hidden = false;
     const tick = () => {
       const ms = when - Date.now();
-      if (ms <= 0) {
-        el.textContent = "Drop time passed. Run the claim.";
-        if (Date.now() - (refreshDrop.lastStateCheck || 0) > 60000) {
-          refreshDrop.lastStateCheck = Date.now();
-          updateLimitedState();
-        }
+      if (ms > 0) {
+        paintCountdown(ms);
+        setDropState("counting");
         return;
       }
-      const days = Math.floor(ms / 86400000);
-      const hours = Math.floor(ms / 3600000) % 24;
-      const mins = Math.floor(ms / 60000) % 60;
-      const secs = Math.floor(ms / 1000) % 60;
-      el.textContent = `Next limited time free in ${days}d ${hours}h ${mins}m ${secs}s`;
+      setDropState("passed");
+      if (Date.now() - (refreshDrop.lastStateCheck || 0) > MINUTE) {
+        refreshDrop.lastStateCheck = Date.now();
+        updateLimitedState();
+      }
     };
     tick();
     clearInterval(refreshDrop.timer);
-    refreshDrop.timer = setInterval(tick, 1000);
+    refreshDrop.timer = setInterval(tick, SECOND);
   } catch {
-    el.hidden = true;
+    setDropState("unknown");
   }
 }
 
-// ---------- buttons ----------
-
 async function startClaim(mode) {
-  if (startPending || activeRun || (mode === "limited" && limitedOwned)) return;
+  if (startPending || activeRun || resetPending || (mode === "limited" && limitedOwned)) return;
   startPending = true;
   limitedCheck++;
-  paintLimitedButton();
-  field("start").disabled = true;
-  field("status").textContent = "Starting claim...";
+  paintButtons();
+  setStatus("Starting");
   try {
     const filters = { ...readFilters(), mode };
     if (filters.paceMaxSec < filters.paceMinSec) filters.paceMaxSec = filters.paceMinSec;
     await chrome.storage.local.set({ [FILTERS_KEY]: filters });
     const answer = await sendToFab({ type: "start", filters, minVersion: EXT_VERSION });
     if (!answer?.ok) throw new Error(answer?.error || "Fab did not start the claim.");
+    if (!activeRun) setView("activity");
     activeRun = true;
+    runMode = mode;
   } catch (error) {
-    field("status").textContent = error.message;
+    setStatus(error.message, "bad");
   } finally {
     startPending = false;
-    field("start").disabled = activeRun;
-    paintLimitedButton();
+    paintButtons();
+    if (!activeRun && limitedChecking) updateLimitedState();
   }
 }
 
@@ -351,8 +516,6 @@ field("filters").addEventListener("submit", (event) => {
 });
 
 field("claimLimited").addEventListener("click", () => startClaim("limited"));
-
-// Resume sends the current form values so changed settings take effect.
 field("pauseResume").addEventListener("click", async () => {
   const resuming = field("pauseResume").textContent === "Resume";
   const filters = readFilters();
@@ -361,30 +524,41 @@ field("pauseResume").addEventListener("click", async () => {
   try {
     await sendToFab(resuming ? { type: "resume", filters, minVersion: EXT_VERSION } : { type: "pause" });
   } catch (error) {
-    field("status").textContent = error.message;
+    setStatus(error.message, "bad");
   }
 });
 
 field("stop").addEventListener("click", async () => {
+  stopPending = true;
+  setStatus("Stopping after the current item");
+  paintButtons();
   try {
     await sendToFab({ type: "stop" });
-    field("status").textContent = "Stopping after the current item...";
   } catch (error) {
-    field("status").textContent = error.message;
+    stopPending = false;
+    setStatus(error.message, "bad");
+    paintButtons();
   }
 });
 
 field("reset").addEventListener("click", async () => {
+  resetPending = true;
+  paintButtons();
+  setStatus("Clearing");
   try {
-    await sendToFab({ type: "stop" });
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-  } catch {
-    // No live run. Just clear.
+    await sendToFab({ type: "stop" }, false);
+    await new Promise((resolve) => setTimeout(resolve, SECOND));
+  } catch {}
+  try {
+    await chrome.storage.local.remove([DONE_KEY, PROGRESS_KEY]);
+    hasDone = false;
+    resetPending = false;
+    render(null);
+  } catch (error) {
+    resetPending = false;
+    setStatus(error.message, "bad");
+    paintButtons();
   }
-  await chrome.storage.local.remove([DONE_KEY, PROGRESS_KEY]);
-  render(null);
-  for (const id of ["countAdded", "countOwned", "countSkipped", "countFailed"]) field(id).textContent = "0";
-  field("log").textContent = "Progress cleared.";
 });
 
 restoreFilters();

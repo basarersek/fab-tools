@@ -47,7 +47,7 @@ Fab has thousands of free listings, and each one takes a click, a license choice
 - Claims only assets in Fab's current promotion list. Links inside descriptions are ignored.
 - Uses the official checkout for promotional discounts. Checks the selected license, zero total, and zero payment before submission.
 - Verifies ownership after checkout before recording success.
-- Disables the limited button immediately during a run. Shows Limited free claimed when all current assets are owned. A new promotion unlocks it.
+- Disables the limited button immediately during a run. Shows Claimed when all current assets are owned. A new promotion unlocks it.
 - Optional watch: reads the Until date on the page, sets a timer for just after the drop, and shows a Chrome notice with new items. The popup counts down live, the toolbar icon shows time left.
 
 ### Use
@@ -55,31 +55,23 @@ Fab has thousands of free listings, and each one takes a click, a license choice
 1. Click the extension icon.
 2. Set the filters. The defaults get all free Quixel Megascans 3D models.
 3. Press **Start**. A fab.com tab opens in the background and does the work. Keep it open.
-4. Watch the counts. The log shows every added listing.
+4. Watch the counts. The log under **Activity** shows every added listing.
 
 Tip: with **Quixel Megascans only** on, leave **Engines** empty. Most Quixel items are FBX and glTF, and only a few carry the Unreal Engine tag.
 
 ### Limited time free
 
-1. Press **Claim limited time free**. Search filters do not apply. The extension chooses free Professional, otherwise free Personal.
+1. Press **Claim** on the ticket at the top. Search filters do not apply. The extension chooses free Professional, otherwise free Personal.
 2. Keep the Fab tab open. Each unowned asset opens its own checkout. No unrelated cart items are included.
 3. Complete CAPTCHA or review any agreement if Fab asks. The popup shows when action is needed. The extension records success only after Fab confirms ownership.
-4. The button stays disabled when all current assets are owned. Reset clears saved progress but does not remove ownership. A new promotion unlocks the button.
-5. Tick **Notify me about new limited time free** for notices about new assets. The popup and toolbar keep their countdowns.
+4. The button shows **Claimed** and stays disabled when all current assets are owned. Reset clears saved progress but does not remove ownership. A new promotion unlocks the button.
+5. Turn on **Notify me**, the bell on the ticket, for notices about new assets. The popup and toolbar keep their countdowns.
 
-### Version 1.5.2
+### Version 1.6.0
 
-Normal claims start without a background lock. The popup no longer injects duplicate scripts into old tabs. Reload Fab if the popup asks.
+New design for both extensions, in light and dark. Better keyboard use. The popup works at browser zoom. The library page stays fast with thousands of items. Rechecking an unlisted item keeps its title, picture and tags. This release has Fab Free Claimer 1.6.0 and Fab Owned Library 1.5.0.
 
-Star filters now go to Fab search, which reduces the listings fetched. Ratings use the current Fab data field. The minimum rating count is still checked locally.
-
-Normal claims succeeded in Chrome. Fab can still return server errors for individual assets. Those failures are retried and are not recorded as claimed.
-
-### Version 1.5.1
-
-Fixes promotional claims that failed with “Not free.” Uses verified checkout data instead of trying library offers. Keeps normal free search, notifications, countdowns, and the popup layout.
-
-Run `bun test tests/limited.test.js` from the repository folder for local checks. See [checkout verification](claimer/TESTING.md) for the observed flow and live test result. No build is required.
+Run `bun test tests/limited.test.js` from the repository folder for local checks. Run `node tools/preview/shoot.mjs` to check both pages in light and dark with sample data and save pictures of them. See [checkout verification](claimer/TESTING.md) for the observed flow and live test result. No build is required.
 
 ### Filters
 
@@ -91,18 +83,18 @@ Run `bun test tests/limited.test.js` from the repository folder for local checks
 | Engines | Engine tags to include. None checked means all. |
 | Min stars | Skip listings with an average rating below this. |
 | Min ratings | Skip listings with fewer ratings than this. |
-| Hide mature content | Skip listings Fab marks as mature. On by default. |
+| Hide mature | Skip listings Fab marks as mature. On by default. |
 
 ### Advanced
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
-| Wait | 2 to 4 s | Random wait between two adds. Slower is safer for your account. |
+| Seconds between adds | 2 to 4 | Random wait between two adds. Slower is safer for your account. |
 | Pages per batch | 20 | Search pages of 24 listings collected before adding them. |
 | Pages fetched at once | 4 | Parallel search page requests. |
 | Ownership checks at once | 8 | Parallel checks for listings you already own. |
 
-Each field has a small arrow that restores its default.
+A changed field shows a small arrow that restores its default.
 
 ## Fab Owned Library
 
@@ -132,14 +124,14 @@ The second reason is the JSON itself. A coding agent cannot log in to Fab and br
 
 1. Click the extension icon. The library tab opens.
 2. Press **Sync**. The first run reads your whole library and fetches details for every item. Later runs fetch only new items.
-3. Filter with the sidebar. Press **Export** to save the current list as JSON.
+3. Pick types on the picture shelf at the top and use the sidebar for the other filters. Press **Export** at the top right to save the current list as JSON.
 
 ### Filters
 
 | Filter | Meaning |
 | --- | --- |
 | Search | Matches title, seller, category, tags, and description. |
-| Types | Listing type: 3D model, material, and so on. |
+| Types | The picture shelf at the top. Listing type: 3D model, material, and so on. |
 | Status | In library, unlisted, or all. Plus a mature content switch. |
 | Formats | The file formats a product ships, grouped the way Fab groups them. Picking two shows products with either one. |
 | Licenses | The license your copy carries, usually Personal or Professional. |
@@ -152,17 +144,20 @@ The second reason is the JSON itself. A coding agent cannot log in to Fab and br
 | Action | Meaning |
 | --- | --- |
 | Sync | Walks your library list, fetches details only for items not yet in the catalog. Safe to stop and run again. |
-| Full resync | Advanced. Fetches details again for every item. Refreshes tags, images, ratings, and gone status. |
-| Recheck | In the item drawer. Asks Fab about that one item now. |
-| Unlisted | The seller unlisted the product. You still own it and can download it on Fab. Filter with Status, Unlisted. |
+| Full resync | A switch in the settings. Turn it on, then press Sync. Fetches details again for every item. Refreshes tags, images, ratings, and unlisted status. |
+| Recheck | In the detail panel of an item. Asks Fab about that one item now. |
+| Unlisted | The seller unlisted the product. You still own it and can download it on Fab. Pick Unlisted at the top of the sidebar to see these products. |
 
-### Advanced
+### Settings
+
+Open them with the settings button at the top right.
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
 | Details at once | 4 | Listing details fetched at the same time. |
-| Wait ms | 300 | Pause after each group of details. |
-| Include raw data in export | off | Adds the untouched Fab library record to each exported item. |
+| Wait in ms | 300 | Pause after each group of details. |
+| Cards per page | 300 | Cards drawn before the Show more button. Zero shows all. |
+| Raw data in export | off | Adds the untouched Fab library record to each exported item. |
 | Copy diagnostics | | Copies counts, settings, the log, and one raw library record. Paste it when reporting a problem. |
 | Reset catalog | | Deletes the local catalog. Your Fab library is not touched. Sync again to rebuild. |
 
@@ -208,4 +203,4 @@ Every field is plain JSON, so an agent or a script can read it without touching 
 
 ## License
 
-MIT. See [LICENSE](LICENSE). Icons and fonts have their own licenses, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+MIT. See [LICENSE](LICENSE). Icons have their own licenses, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

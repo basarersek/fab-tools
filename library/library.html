@@ -1,274 +1,214 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Fab Owned Library</title>
+  <link rel="icon" href="icons/icon32.png">
+  <link rel="stylesheet" href="base.css">
   <link rel="stylesheet" href="library.css">
+  <script type="module" src="library.js"></script>
 </head>
-<body data-phase="idle">
-  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
-    <symbol id="i-3d-model" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" /><path d="m3.3 7 8.7 5 8.7-5" /><path d="M12 22V12" /></symbol>
-    <symbol id="i-material" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></symbol>
-    <symbol id="i-hdri" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></symbol>
-    <symbol id="i-decal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z" /><path d="M15 3v5a1 1 0 0 0 1 1h5" /><path d="M8 13h.01" /><path d="M16 13h.01" /><path d="M10 16s.8 1 2 1c1.3 0 2-1 2-1" /></symbol>
-    <symbol id="i-brush" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.622 17.897-10.68-2.913" /><path d="M18.376 2.622a1 1 0 1 1 3.002 3.002L17.36 9.643a.5.5 0 0 0 0 .707l.944.944a2.41 2.41 0 0 1 0 3.408l-.944.944a.5.5 0 0 1-.707 0L8.354 7.348a.5.5 0 0 1 0-.707l.944-.944a2.41 2.41 0 0 1 3.408 0l.944.944a.5.5 0 0 0 .707 0z" /><path d="M9 8c-1.804 2.71-3.97 3.46-6.583 3.948a.507.507 0 0 0-.302.819l7.32 8.883a1 1 0 0 0 1.185.204C12.735 20.405 16 16.792 16 15" /></symbol>
-    <symbol id="i-animation" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M7 3v18" /><path d="M3 7.5h4" /><path d="M3 12h18" /><path d="M3 16.5h4" /><path d="M17 3v18" /><path d="M17 7.5h4" /><path d="M17 16.5h4" /></symbol>
-    <symbol id="i-vfx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /><path d="M20 2v4" /><path d="M22 4h-4" /><circle cx="4" cy="20" r="2" /></symbol>
-    <symbol id="i-audio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /><path d="M16 9a5 5 0 0 1 0 6" /><path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></symbol>
-    <symbol id="i-ui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1" /><rect width="7" height="5" x="14" y="3" rx="1" /><rect width="7" height="9" x="14" y="12" rx="1" /><rect width="7" height="5" x="3" y="16" rx="1" /></symbol>
-    <symbol id="i-game-template" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11" /><line x1="8" x2="8" y1="9" y2="13" /><line x1="15" x2="15.01" y1="12" y2="12" /><line x1="18" x2="18.01" y1="10" y2="10" /><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z" /></symbol>
-    <symbol id="i-game-system" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z" /></symbol>
-    <symbol id="i-tool-and-plugin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z" /></symbol>
-    <symbol id="i-tutorials-examples" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /><path d="M22 10v6" /><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /></symbol>
-    <symbol id="s-idle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.1 2.182a10 10 0 0 1 3.8 0" /><path d="M13.9 21.818a10 10 0 0 1-3.8 0" /><path d="M17.609 3.721a10 10 0 0 1 2.69 2.7" /><path d="M2.182 13.9a10 10 0 0 1 0-3.8" /><path d="M20.279 17.609a10 10 0 0 1-2.7 2.69" /><path d="M21.818 10.1a10 10 0 0 1 0 3.8" /><path d="M3.721 6.391a10 10 0 0 1 2.7-2.69" /><path d="M6.391 20.279a10 10 0 0 1-2.69-2.7" /></symbol>
-    <symbol id="s-busy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></symbol>
-    <symbol id="s-paused" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="3" width="5" height="18" rx="1" /><rect x="5" y="3" width="5" height="18" rx="1" /></symbol>
-    <symbol id="s-finished" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></symbol>
-    <symbol id="s-stopped" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m15 9-6 6" /><path d="m9 9 6 6" /></symbol>
-    <symbol id="s-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></symbol>
-    <symbol id="s-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></symbol>
-    <symbol id="s-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></symbol>
-    <symbol id="s-stop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" /></symbol>
-    <symbol id="s-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></symbol>
-    <symbol id="s-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></symbol>
-    <symbol id="s-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
-    <symbol id="s-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol>
-    <symbol id="s-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol>
-    <symbol id="s-noimage" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="2" x2="22" y1="2" y2="22" /><path d="M10.41 10.41a2 2 0 1 1-2.83-2.83" /><line x1="13.5" x2="6" y1="13.5" y2="21" /><line x1="18" x2="21" y1="12" y2="15" /><path d="M3.59 3.59A1.99 1.99 0 0 0 3 5v14a2 2 0 0 0 2 2h14c.55 0 1.052-.22 1.41-.59" /><path d="M21 15V5a2 2 0 0 0-2-2H9" /></symbol>
-    <symbol id="s-rechecking" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></symbol>
-    <symbol id="s-advanced" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5H3" /><path d="M12 19H3" /><path d="M14 3v4" /><path d="M16 17v4" /><path d="M21 12h-9" /><path d="M21 19h-5" /><path d="M21 5h-7" /><path d="M8 10v4" /><path d="M8 12H3" /></symbol>
-    <symbol id="s-log" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 12h-5" /><path d="M15 8h-5" /><path d="M19 17V5a2 2 0 0 0-2-2H4" /><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3" /></symbol>
-    <symbol id="s-diagnostics" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2v2" /><path d="M5 2v2" /><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1" /><path d="M8 15a6 6 0 0 0 12 0v-3" /><circle cx="20" cy="10" r="2" /></symbol>
-    <symbol id="f-types" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z" /><rect x="3" y="14" width="7" height="7" rx="1" /><circle cx="17.5" cy="17.5" r="3.5" /></symbol>
-    <symbol id="f-status" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></symbol>
-    <symbol id="f-formats" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 12.5 8 15l2 2.5" /><path d="m14 12.5 2 2.5-2 2.5" /></symbol>
-    <symbol id="f-licenses" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 12h-5" /><path d="M15 8h-5" /><path d="M19 17V5a2 2 0 0 0-2-2H4" /><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3" /></symbol>
-    <symbol id="f-added" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 14v2.2l1.6 1" /><path d="M16 2v3" /><path d="M21 7.338V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h2.338" /><path d="M3 9h5.859" /><path d="M8 2v3" /><circle cx="16" cy="16" r="6" /></symbol>
-    <symbol id="f-sellers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5" /><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244" /><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05" /></symbol>
-    <symbol id="f-tags" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.172 2a2 2 0 0 1 1.414.586l6.71 6.71a2.4 2.4 0 0 1 0 3.408l-4.592 4.592a2.4 2.4 0 0 1-3.408 0l-6.71-6.71A2 2 0 0 1 6 9.172V3a1 1 0 0 1 1-1z" /><path d="M2 7v6.172a2 2 0 0 0 .586 1.414l6.71 6.71a2.4 2.4 0 0 0 3.191.193" /><circle cx="10.5" cy="6.5" r=".5" fill="currentColor" /></symbol>
-    <symbol id="f-sort" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 16-4 4-4-4" /><path d="M17 20V4" /><path d="m3 8 4-4 4 4" /><path d="M7 4v16" /></symbol>
-    <symbol id="f-inlibrary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></symbol>
-    <symbol id="f-unlisted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" /><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" /><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" /><path d="m2 2 20 20" /></symbol>
-    <symbol id="f-all" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h.01" /><path d="M3 12h.01" /><path d="M3 19h.01" /><path d="M8 5h13" /><path d="M8 12h13" /><path d="M8 19h13" /></symbol>
-    <symbol id="f-newest" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></symbol>
-    <symbol id="f-az" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 16 4 4 4-4" /><path d="M7 20V4" /><path d="M20 8h-5" /><path d="M15 10V6.5a2.5 2.5 0 0 1 5 0V10" /><path d="M15 14h5l-5 6h5" /></symbol>
-    <symbol id="f-personal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></symbol>
-    <symbol id="f-professional" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /><rect width="20" height="14" x="2" y="6" rx="2" /></symbol>
-    <symbol id="f-unreal-engine" viewBox="0 0 24 24"><path fill="currentColor" d="M12 0a12 12 0 1012 12A12 12 0 0012 0zm0 23.52A11.52 11.52 0 1123.52 12 11.52 11.52 0 0112 23.52zm7.13-9.791c-.206.997-1.126 3.557-4.06 4.942l-1.179-1.325-1.988 2a7.338 7.338 0 01-5.804-2.978 2.859 2.859 0 00.65.123c.326.006.678-.114.678-.66v-5.394a.89.89 0 00-1.116-.89c-.92.212-1.656 2.509-1.656 2.509a7.304 7.304 0 012.528-5.597 7.408 7.408 0 013.73-1.721c-1.006.573-1.57 1.507-1.57 2.29 0 1.262.76 1.109.984.923v7.28a1.157 1.157 0 00.148.256 1.075 1.075 0 00.88.445c.76 0 1.747-.868 1.747-.868V9.172c0-.6-.452-1.324-.905-1.572 0 0 .838-.149 1.484.346a5.537 5.537 0 01.387-.425c1.508-1.48 2.929-1.902 4.112-2.112 0 0-2.151 1.69-2.151 3.96 0 1.687.043 5.801.043 5.801.799.771 1.986-.342 3.059-1.441Z"/></symbol>
-    <symbol id="f-unity" viewBox="0 0 24 24"><path fill="currentColor" d="m12.9288 4.2939 3.7997 2.1929c.1366.077.1415.2905 0 .3675l-4.515 2.6076a.4192.4192 0 0 1-.4246 0L7.274 6.8543c-.139-.0745-.1415-.293 0-.3675l3.7972-2.193V0L1.3758 5.5977V16.793l3.7177-2.1456v-4.3858c-.0025-.1565.1813-.2682.318-.1838l4.5148 2.6076a.4252.4252 0 0 1 .2136.3676v5.2127c.0025.1565-.1813.2682-.3179.1838l-3.7996-2.1929-3.7178 2.1457L12 24l9.6954-5.5977-3.7178-2.1457-3.7996 2.1929c-.1341.082-.3229-.0248-.3179-.1838V13.053c0-.1565.087-.2956.2136-.3676l4.5149-2.6076c.134-.082.3228.0224.3179.1838v4.3858l3.7177 2.1456V5.5977L12.9288 0Z"/></symbol>
-    <symbol id="f-uefn" viewBox="0 0 24 24"><path fill="currentColor" d="m15.767 14.171.097-5.05H12.4V5.197h3.99L16.872 0H7.128v24l5.271-.985V14.17z"/></symbol>
-    <symbol id="f-metahuman" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5" /><path d="M20 21a8 8 0 0 0-16 0" /></symbol>
-    <symbol id="f-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></symbol>
-    <symbol id="f-additional-files" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M9 15h6" /><path d="M12 18v-6" /></symbol>
-    <symbol id="f-converted-files" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h7" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="m10 18 3-3-3-3" /></symbol>
-    <symbol id="f-3ds-max" viewBox="0 0 24 24"><path fill="currentColor" d="m.129 20.202 14.7-9.136h7.625c.235 0 .445.188.445.445 0 .21-.092.305-.21.375l-7.222 4.323c-.47.283-.633.845-.633 1.265l-.008 2.725H24V4.362a.561.561 0 0 0-.585-.562h-8.752L0 12.893V20.2h.129z"/></symbol>
-    <symbol id="f-blender" viewBox="0 0 24 24"><path fill="currentColor" d="M12.51 13.214c.046-.8.438-1.506 1.03-2.006a3.424 3.424 0 0 1 2.212-.79c.85 0 1.631.3 2.211.79.592.5.983 1.206 1.028 2.005.045.823-.285 1.586-.865 2.153a3.389 3.389 0 0 1-2.374.938 3.393 3.393 0 0 1-2.376-.938c-.58-.567-.91-1.33-.865-2.152M7.35 14.831c.006.314.106.922.256 1.398a7.372 7.372 0 0 0 1.593 2.757 8.227 8.227 0 0 0 2.787 2.001 8.947 8.947 0 0 0 3.66.76 8.964 8.964 0 0 0 3.657-.772 8.285 8.285 0 0 0 2.785-2.01 7.428 7.428 0 0 0 1.592-2.762 6.964 6.964 0 0 0 .25-3.074 7.123 7.123 0 0 0-1.016-2.779 7.764 7.764 0 0 0-1.852-2.043h.002L13.566 2.55l-.02-.015c-.492-.378-1.319-.376-1.86.002-.547.382-.609 1.015-.123 1.415l-.001.001 3.126 2.543-9.53.01h-.013c-.788.001-1.545.518-1.695 1.172-.154.665.38 1.217 1.2 1.22V8.9l4.83-.01-8.62 6.617-.034.025c-.813.622-1.075 1.658-.563 2.313.52.667 1.625.668 2.447.004L7.414 14s-.069.52-.063.831zm12.09 1.741c-.97.988-2.326 1.548-3.795 1.55-1.47.004-2.827-.552-3.797-1.538a4.51 4.51 0 0 1-1.036-1.622 4.282 4.282 0 0 1 .282-3.519 4.702 4.702 0 0 1 1.153-1.371c.942-.768 2.141-1.183 3.396-1.185 1.256-.002 2.455.41 3.398 1.175.48.391.87.854 1.152 1.367a4.28 4.28 0 0 1 .522 1.706 4.236 4.236 0 0 1-.239 1.811 4.54 4.54 0 0 1-1.035 1.626"/></symbol>
-    <symbol id="f-cinema-4d" viewBox="0 0 24 24"><path fill="currentColor" d="M12.052 0C5.394-.007-.003 5.412 0 11.976.003 18.654 5.475 23.981 11.978 24c6.535.02 12.057-5.306 12.022-11.998-.009-1.665-.53-5.371-1.84-5.276-1.98.145-2.159 4.12-2.377 5.407-.417 2.46-1.346 5.08-2.953 6.99-1.88 2.359-4.697 3.634-7.662 3.158-3.55-.564-5.893-3.278-6.68-5.201-.753-1.723-1.035-4.162-.07-6.324 1.16-2.766 3.734-4.632 6.28-5.584 2.006-.827 4.103-1.151 5.357-1.375 2.516-.5 2.855-1.463 2.814-2.149-.015-.252-.256-.724-.785-.943C15.03.269 13.268.001 12.052 0zm5.098 1.342c.139.398.088.85-.148 1.256-.325.56-.972 1.05-1.897 1.29-1.636.428-2.976.554-4.34.96-1.312.39-3.397 1.018-5.316 2.552-.268.842-.341 1.892-.369 2.662.15 5.014 4.557 8.884 9.17 8.682.853-.037 1.921-.261 2.912-.68a13.56 13.56 0 0 0 1.387-2.683l.002-.002v-.002c.424-1.03.606-1.836.8-2.793.32-1.565.202-2.88 1.012-4.758.251-.582.71-1.113 1.258-1.346.25-.105.522-.133.79-.072-.89-2.471-3.115-4.326-5.26-5.066z"/></symbol>
-    <symbol id="f-maya" viewBox="0 0 24 24"><path fill="currentColor" d="M4.348 0 .69 2.203v16.875l3.657-2.203h17.297V1.219c0-.67-.551-1.219-1.22-1.219H4.349zm18.297 3.75v14.125H4.627l-1.943 1.17v3.736c0 .67.55 1.219 1.218 1.219H23.31V3.75h-.664zm-14.471.025h2.937l1.885 7.508 1.977-7.48-.012-.028h2.857v9.354h-2.216v-6.04l-1.565 6.026v.014h-2.203l-1.656-6.28v6.28H8.174V3.775zm1.33 14.762h1.18l1.068 3.543h-.902l-.217-.773H9.568l-.197.773h-.88l1.013-3.543zm1.918 0h.932l.648 1.494.643-1.494h.894l-1.113 2.133v1.41h-.887v-1.406l-1.117-2.137zm3.826 0h1.18l1.068 3.543h-.9l-.217-.773h-1.065l-.197.773h-.88l1.011-3.543zm-5.156.582-.362 1.53h.73l-.368-1.53zm5.744 0-.36 1.53h.73l-.37-1.53z"/></symbol>
-    <symbol id="f-z-brush" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5h12L6 19h12"/></symbol>
-    <symbol id="f-fbx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2v5a1 1 0 001 1h5" /><path d="M14.692 22H18a2 2 0 002-2V8a2.4 2.4 0 00-.706-1.706l-3.588-3.588A2.4 2.4 0 0014 2H6a2 2 0 00-2 2v3.804" /><path d="M2.264 13.752 7 16.5l4.737-2.748" /><path d="M2.995 13.014A2 2 0 002 14.744v3.516a2 2 0 00.996 1.73l3 1.74a2 2 0 002.008 0l3-1.74A2 2 0 0012 18.26v-3.517a2 2 0 00-.995-1.73l-3-1.742a2 2 0 00-1.892-.064z" /><path d="M7 16.5V22" /></symbol>
-    <symbol id="f-glb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" /><path d="M12 22V12" /><polyline points="3.29 7 12 12 20.71 7" /><path d="m7.5 4.27 9 5.15" /></symbol>
-    <symbol id="f-gltf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-9" /><path d="M15.17 2.21a1.67 1.67 0 0 1 1.63 0L21 4.57a1.93 1.93 0 0 1 0 3.36L8.82 14.79a1.655 1.655 0 0 1-1.64 0L3 12.43a1.93 1.93 0 0 1 0-3.36z" /><path d="M20 13v3.87a2.06 2.06 0 0 1-1.11 1.83l-6 3.08a1.93 1.93 0 0 1-1.78 0l-6-3.08A2.06 2.06 0 0 1 4 16.87V13" /><path d="M21 12.43a1.93 1.93 0 0 0 0-3.36L8.83 2.2a1.64 1.64 0 0 0-1.63 0L3 4.57a1.93 1.93 0 0 0 0 3.36l12.18 6.86a1.636 1.636 0 0 0 1.63 0z" /></symbol>
-    <symbol id="f-obj" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z" /><rect x="3" y="14" width="7" height="7" rx="1" /><circle cx="17.5" cy="17.5" r="3.5" /></symbol>
-    <symbol id="f-usd" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></symbol>
-    <symbol id="f-usdz" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></symbol>
-    <symbol id="f-texture-set" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17a4 4 0 0 1-8 0V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2Z" /><path d="M16.7 13H19a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H7" /><path d="M 7 17h.01" /><path d="m11 8 2.3-2.3a2.4 2.4 0 0 1 3.404.004L18.6 7.6a2.4 2.4 0 0 1 .026 3.434L9.9 19.8" /></symbol>
-    <symbol id="g-game-engine" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11" /><line x1="8" x2="8" y1="9" y2="13" /><line x1="15" x2="15.01" y1="12" y2="12" /><line x1="18" x2="18.01" y1="10" y2="10" /><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z" /></symbol>
-    <symbol id="g-other" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8" /><path d="M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706z" /><path d="M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1" /></symbol>
-    <symbol id="g-dcc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 7 8.7 2.7a2.41 2.41 0 0 0-3.4 0L2.7 5.3a2.41 2.41 0 0 0 0 3.4L7 13" /><path d="m8 6 2-2" /><path d="m18 16 2-2" /><path d="m17 11 4.3 4.3c.94.94.94 2.46 0 3.4l-2.6 2.6c-.94.94-2.46.94-3.4 0L11 17" /><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" /></symbol>
-    <symbol id="g-exchange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 7l4 4" /><path d="M4 7h16" /><path d="m16 21 4-4-4-4" /><path d="M20 17H4" /></symbol>
-    <symbol id="g-material" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" /><circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /><circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /><circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /><circle cx="8.5" cy="7.5" r=".5" fill="currentColor" /></symbol>
-    <symbol id="f-clear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.531 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14v6a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341l.427-.473" /><path d="m16.5 3.5 5 5" /><path d="m21.5 3.5-5 5" /></symbol>
-    <symbol id="f-size" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18" /><path d="M3 12h18" /><rect x="3" y="3" width="18" height="18" rx="2" /></symbol>
-  </svg>
+<body data-view="loading">
+  <a class="skip btn" href="#grid">Skip to assets</a>
 
-  <header class="topbar">
-    <h1 class="title"><img class="logo" src="icons/logo.svg" alt="" width="21" height="21">Fab Owned Library</h1>
-    <div class="panel">
-      <label class="search">
-        <svg><use href="#s-search"/></svg>
-        <input id="search" class="input" type="search" placeholder="Search library" autocomplete="off">
-      </label>
-      <span id="phase" class="phase tip" data-tip="Idle" aria-label="Idle"><svg class="phase-icon"><use id="phaseIcon" href="#s-idle"/></svg></span>
-      <div class="actions">
-        <button id="sync" type="button" class="button button-start"><svg><use href="#s-sync"/></svg>Sync</button>
-        <button id="pauseResume" type="button" class="button button-pause" disabled><svg><use href="#s-paused"/></svg>Pause</button>
-        <button id="stop" type="button" class="button button-stop" disabled><svg><use href="#s-stop"/></svg>Stop</button>
-        <button id="export" type="button" class="button button-outline tip" data-tip="Saves the products the filters currently show, not the whole catalog." disabled><svg><use href="#s-download"/></svg><span id="exportLabel">Export</span></button>
-        <button id="advanced" type="button" class="button button-outline" aria-pressed="false"><svg><use href="#s-advanced"/></svg>Advanced</button>
-        <button id="logToggle" type="button" class="button button-outline" aria-pressed="false"><svg><use href="#s-log"/></svg>Log</button>
-      </div>
+  <header class="toolbar">
+    <h1 class="brand"><img src="icons/logo.svg" alt="" width="22" height="22"><span>Fab Owned Library</span></h1>
+    <label class="search">
+      <svg aria-hidden="true"><use href="icons/ui.svg#search"/></svg>
+      <input id="search" class="input" type="search" placeholder="Search library" aria-label="Search library" aria-keyshortcuts="/" autocomplete="off" spellcheck="false">
+    </label>
+    <div class="actions">
+      <button id="sync" type="button" class="btn"><svg aria-hidden="true"><use href="icons/ui.svg#sync"/></svg>Sync</button>
+      <button id="pauseResume" type="button" class="btn" hidden>Pause</button>
+      <button id="stop" type="button" class="btn danger" hidden>Stop</button>
+      <button id="export" type="button" class="btn" data-tip="Saves the assets the filters currently show as a JSON file."><svg aria-hidden="true"><use href="icons/ui.svg#export"/></svg><span class="word">Export</span><span id="exportCount" class="num"></span></button>
+      <button id="settingsToggle" type="button" class="icon-btn" popovertarget="settings" aria-expanded="false" aria-label="Settings" data-tip="Settings"><svg aria-hidden="true"><use href="icons/ui.svg#settings"/></svg></button>
     </div>
   </header>
 
-
-  <div class="layout">
-    <aside id="sidebar" class="sidebar">
-      <div class="resizer" data-target="sidebar" data-side="right" title="Drag to resize"></div>
-      <div class="sidebar-scroll">
-      <section class="facet">
-        <span class="label"><svg><use href="#f-sort"/></svg>Sort</span>
-        <div class="chips">
-          <label class="chip tip" data-tip="Most recently added to your Fab library first."><input type="radio" name="sort" value="acquired" checked><svg><use href="#f-newest"/></svg><span>Newest</span></label>
-          <label class="chip tip" data-tip="Alphabetical by product name."><input type="radio" name="sort" value="title"><svg><use href="#f-az"/></svg><span>A to Z</span></label>
-          <label class="chip tip" data-tip="Grouped by listing type, then alphabetical inside each type."><input type="radio" name="sort" value="type"><svg><use href="#f-types"/></svg><span>By type</span></label>
-        </div>
-      </section>
-
-      <section class="facet">
-        <div class="group-head">
-          <span class="label"><svg><use href="#f-types"/></svg>Types</span>
-          <span class="group-actions">
-            <button type="button" class="icon-clear tip" data-tip="Clear this filter" data-facet="types" data-select="none" aria-label="Clear"><svg><use href="#f-clear"/></svg></button>
-          </span>
-        </div>
-        <div id="typeFacet" class="chips"></div>
-      </section>
-
-      <section class="facet">
-        <div class="group-head">
-          <span class="label"><svg><use href="#f-status"/></svg>Status</span>
-        </div>
-        <div class="chips">
-          <label class="chip"><input type="radio" name="status" value="all"><svg><use href="#f-all"/></svg><span>All</span></label>
-          <label class="chip"><input type="radio" name="status" value="ok" checked><svg><use href="#f-inlibrary"/></svg><span>In library</span></label>
-          <label class="chip tip" data-tip="Products the seller removed from the store. You still own them and can download them from your Fab library."><input type="radio" name="status" value="gone"><svg><use href="#f-unlisted"/></svg><span>Unlisted</span></label>
-        </div>
-        <label class="check">
-          <input id="hideMature" class="checkbox" type="checkbox" checked>
-          <span>Hide mature content</span>
-        </label>
-      </section>
-
-      <section class="facet">
-        <div class="group-head">
-          <span class="label"><svg><use href="#f-formats"/></svg>Formats</span>
-          <span class="group-actions">
-            <button type="button" class="icon-clear tip" data-tip="Clear this filter" data-facet="formats" data-select="none" aria-label="Clear"><svg><use href="#f-clear"/></svg></button>
-          </span>
-        </div>
-        <div id="formatFacet" class="groups"></div>
-      </section>
-
-      <section class="facet">
-        <div class="group-head">
-          <span class="label"><svg><use href="#f-licenses"/></svg>Licenses</span>
-          <span class="group-actions">
-            <button type="button" class="icon-clear tip" data-tip="Clear this filter" data-facet="licenses" data-select="none" aria-label="Clear"><svg><use href="#f-clear"/></svg></button>
-          </span>
-        </div>
-        <div id="licenseFacet" class="chips"></div>
-      </section>
-
-      <section class="facet">
-        <div class="group-head">
-          <span class="label tip" data-tip="When the product was added to your Fab library."><svg><use href="#f-added"/></svg>Added since</span>
-        </div>
-        <div class="chips">
-          <label class="chip"><input type="radio" name="addedSince" value="" checked><span>Any</span><small data-added-count="0"></small></label>
-          <label class="chip"><input type="radio" name="addedSince" value="7"><span>7 days</span><small data-added-count="7"></small></label>
-          <label class="chip"><input type="radio" name="addedSince" value="30"><span>30 days</span><small data-added-count="30"></small></label>
-          <label class="chip"><input type="radio" name="addedSince" value="90"><span>90 days</span><small data-added-count="90"></small></label>
-          <label class="chip"><input type="radio" name="addedSince" value="365"><span>1 year</span><small data-added-count="365"></small></label>
-        </div>
-        <p id="addedNote" class="facet-empty" hidden>Fab did not record when these products were added, so this filter finds nothing.</p>
-      </section>
-
-      <section class="facet">
-        <div class="group-head">
-          <span class="label"><svg><use href="#f-sellers"/></svg>Sellers</span>
-          <span class="group-actions">
-            <button type="button" class="icon-clear tip" data-tip="Clear this filter" data-facet="sellers" data-select="none" aria-label="Clear"><svg><use href="#f-clear"/></svg></button>
-          </span>
-        </div>
-        <div id="sellerFacet" class="list"></div>
-      </section>
-
-      <section class="facet">
-        <div class="group-head">
-          <span class="label"><svg><use href="#f-tags"/></svg>Tags</span>
-          <span class="group-actions">
-            <button type="button" class="icon-clear tip" data-tip="Clear this filter" data-facet="tags" data-select="none" aria-label="Clear"><svg><use href="#f-clear"/></svg></button>
-          </span>
-        </div>
-        <input id="tagSearch" class="input input-small" type="search" placeholder="Find tag" autocomplete="off">
-        <div id="tagFacet" class="chips"></div>
-      </section>
-      </div>
-    </aside>
-
-    <main class="main">
-    <div id="advancedBar" class="advanced-bar" hidden>
-        <div class="field">
-          <span class="field-label tip" data-tip="Fetch details again for every item, not only new ones.">Sync</span>
-          <label class="check control"><input id="fullResync" class="checkbox" type="checkbox"><span>Full resync</span></label>
-        </div>
-        <div class="field">
-          <span class="field-label tip" data-tip="Listing details fetched at the same time. Higher is faster, more load on Fab.">Details at once</span>
-          <span class="input-wrap"><input id="detailsAtOnce" class="input" type="number" min="1" max="8" step="1" value="4"><button type="button" class="reset-field" data-target="detailsAtOnce" aria-label="Reset to default"><svg><use href="#s-reset"/></svg></button></span>
-        </div>
-        <div class="field">
-          <span class="field-label tip" data-tip="Wait after each group of details, in milliseconds.">Wait ms</span>
-          <span class="input-wrap"><input id="waitMs" class="input" type="number" min="0" max="10000" step="50" value="300"><button type="button" class="reset-field" data-target="waitMs" aria-label="Reset to default"><svg><use href="#s-reset"/></svg></button></span>
-        </div>
-        <div class="field">
-          <span class="field-label tip" data-tip="Add the untouched Fab library record to each exported item.">Export</span>
-          <label class="check control"><input id="includeRaw" class="checkbox" type="checkbox"><span>Include raw data</span></label>
-        </div>
-        <div class="field grow">
-          <span class="field-label">Catalog</span>
-          <div class="control-row">
-            <button id="diagnostics" type="button" class="button button-outline tip" data-tip="Copies counts, settings, the log, and one raw library record. Paste it when reporting a problem."><svg><use href="#s-diagnostics"/></svg>Copy diagnostics</button>
-            <button id="clear" type="button" class="button button-outline danger tip" data-tip="Deletes the local catalog only. Your Fab library is not touched. Sync again to rebuild."><svg><use href="#s-trash"/></svg>Reset catalog</button>
-          </div>
-        </div>
-      </div>
-
-    <div class="progress-row">
-      <div id="progressBar" class="progress" hidden><div id="barFill" class="progress-indicator"></div></div>
-      <p id="status" class="status">No items yet. Log in to fab.com, then press Sync.</p>
-    </div>
-    <pre id="log" class="log" hidden></pre>
-      <div class="grid-head">
-        <p id="count" class="count"></p>
-        <div class="grid-tools">
-          <label class="tool tip" data-tip="How many cards to draw at once. Zero shows all, which can be slow on a big catalog.">
-            <span class="tool-label">Per page</span>
-            <input id="perPage" class="input input-small input-narrow" type="number" min="0" step="50" value="300">
-          </label>
-          <label class="tool size tip" data-tip="Card size. Drag to fit more or fewer per row.">
-            <svg><use href="#f-size"/></svg>
-            <input id="cardSize" type="range" min="140" max="420" step="10" value="210" aria-label="Card size">
-          </label>
-        </div>
-      </div>
-      <div id="grid" class="grid"></div>
-      <button id="more" type="button" class="button button-outline more" hidden>Show more</button>
-    </main>
+  <div id="shelf" class="shelf" role="group" aria-label="Types">
+    <button type="button" class="shelf-step" data-step="-1" tabindex="-1" aria-label="Previous types" hidden><svg aria-hidden="true"><use href="icons/ui.svg#previous"/></svg></button>
+    <div id="drawers" class="drawers"></div>
+    <button type="button" class="shelf-step" data-step="1" tabindex="-1" aria-label="More types" hidden><svg aria-hidden="true"><use href="icons/ui.svg#next"/></svg></button>
   </div>
 
-  <aside id="drawer" class="drawer" hidden>
-    <div class="resizer" data-target="drawer" data-side="left" title="Drag to resize"></div>
-    <div class="drawer-head">
-      <h2 id="drawerTitle" class="drawer-title"></h2>
-      <button id="drawerClose" type="button" class="icon-button" aria-label="Close"><svg><use href="#s-close"/></svg></button>
-    </div>
-    <div class="drawer-body">
-      <div class="hero"><img id="drawerImage" alt=""></div>
-      <div id="drawerGallery" class="gallery"></div>
-      <dl id="drawerFacts" class="facts"></dl>
-      <div id="drawerTags" class="chips"></div>
-      <p id="drawerDescription" class="description"></p>
-    </div>
-    <div class="drawer-actions">
-      <a id="drawerOpen" class="button button-outline" target="_blank" rel="noopener"><svg><use href="#s-external"/></svg>Open on Fab</a>
-      <button id="drawerRecheck" type="button" class="button button-outline"><svg><use href="#s-sync"/></svg>Recheck</button>
-      <button id="drawerCopy" type="button" class="button button-ghost"><svg><use href="#s-copy"/></svg>Copy JSON</button>
-    </div>
-  </aside>
+  <div class="workspace">
+    <div id="scrim" class="scrim" hidden></div>
 
-  <div id="tooltip" class="tooltip" hidden></div>
+    <aside id="sidebar" class="sidebar" aria-label="Filters">
+      <div class="sidebar-head">
+        <h2>Filters</h2>
+        <button id="filtersClose" type="button" class="icon-btn" aria-label="Close filters"><svg aria-hidden="true"><use href="icons/ui.svg#close"/></svg></button>
+      </div>
+      <div class="sidebar-scroll">
+        <div class="facet fixed">
+          <div class="seg" role="radiogroup" aria-label="Status">
+            <label><input type="radio" name="status" value="all"><span>All</span></label>
+            <label><input type="radio" name="status" value="ok" checked><span>In library</span></label>
+            <label data-tip="Products the seller removed from the store. You still own them and can download them from your Fab library."><input type="radio" name="status" value="gone"><span>Unlisted</span></label>
+          </div>
+          <label class="switch"><input id="hideMature" type="checkbox" role="switch" checked><span>Hide mature content</span></label>
+        </div>
 
-  <script src="library.js"></script>
+        <section class="facet">
+          <details data-fold="formats" open>
+            <summary><h2>Formats</h2></summary>
+            <div id="formatFacet" class="facet-body"></div>
+          </details>
+          <button type="button" class="link clear" data-clear="formats" aria-label="Clear formats" hidden>Clear</button>
+        </section>
+
+        <section class="facet">
+          <details data-fold="licenses" open>
+            <summary><h2>Licenses</h2></summary>
+            <div id="licenseFacet" class="facet-body"></div>
+          </details>
+          <button type="button" class="link clear" data-clear="licenses" aria-label="Clear licenses" hidden>Clear</button>
+        </section>
+
+        <section class="facet">
+          <details data-fold="added" open>
+            <summary><h2>Added since</h2></summary>
+            <div class="facet-body" role="radiogroup" aria-label="Added since">
+              <label class="choice"><input type="radio" name="addedSince" value="" checked><span>Any time</span><small data-days="0"></small></label>
+              <label class="choice"><input type="radio" name="addedSince" value="7"><span>7 days</span><small data-days="7"></small></label>
+              <label class="choice"><input type="radio" name="addedSince" value="30"><span>30 days</span><small data-days="30"></small></label>
+              <label class="choice"><input type="radio" name="addedSince" value="90"><span>90 days</span><small data-days="90"></small></label>
+              <label class="choice"><input type="radio" name="addedSince" value="365"><span>1 year</span><small data-days="365"></small></label>
+              <p id="addedNote" class="note"></p>
+            </div>
+          </details>
+          <button type="button" class="link clear" data-clear="addedSince" aria-label="Clear added since" hidden>Clear</button>
+        </section>
+
+        <section class="facet">
+          <details data-fold="sellers" open>
+            <summary><h2>Sellers</h2></summary>
+            <div class="facet-body">
+              <div id="sellerFacet"></div>
+              <button id="sellersMore" type="button" class="link more-rows" hidden></button>
+            </div>
+          </details>
+          <button type="button" class="link clear" data-clear="sellers" aria-label="Clear sellers" hidden>Clear</button>
+        </section>
+
+        <section class="facet">
+          <details data-fold="tags" open>
+            <summary><h2>Tags</h2></summary>
+            <div class="facet-body">
+              <input id="tagSearch" class="input" type="search" placeholder="Find tag" aria-label="Find tag" autocomplete="off" spellcheck="false">
+              <div id="tagFacet" class="tags"></div>
+            </div>
+          </details>
+          <button type="button" class="link clear" data-clear="tags" aria-label="Clear tags" hidden>Clear</button>
+        </section>
+      </div>
+      <div class="resizer" data-panel="sidebar" role="separator" aria-orientation="vertical" aria-label="Sidebar width" tabindex="0"></div>
+    </aside>
+
+    <main id="main" class="main">
+      <div class="grid-head">
+        <button id="filtersToggle" type="button" class="btn filters-toggle" aria-controls="sidebar" aria-expanded="false"><svg aria-hidden="true"><use href="icons/ui.svg#filters"/></svg>Filters</button>
+        <h2 class="count"><span id="countNumber"></span> <span id="countWord" class="word"></span></h2>
+        <div id="marks" class="marks" role="group" aria-label="Active filters"></div>
+        <div class="tools">
+          <div id="sort" class="seg" role="radiogroup" aria-label="Sort">
+            <label><input type="radio" name="sort" value="acquired" checked><span>Newest</span></label>
+            <label><input type="radio" name="sort" value="title"><span>A to Z</span></label>
+            <label><input type="radio" name="sort" value="type"><span>By type</span></label>
+          </div>
+          <input id="cardSize" class="size" type="range" min="140" max="420" step="10" value="210" aria-label="Card size" data-tip="Card size">
+        </div>
+      </div>
+      <div id="scroller" class="scroller">
+        <ul id="grid" class="grid" aria-label="Assets" tabindex="-1"></ul>
+        <div id="moreRow" class="more-row" hidden>
+          <button id="more" type="button" class="btn"></button>
+          <small id="moreNote"></small>
+        </div>
+        <div id="noMatch" class="blank" hidden>
+          <h2>No assets match these filters</h2>
+          <button id="noMatchClear" type="button" class="btn">Clear</button>
+        </div>
+        <div id="empty" class="blank" hidden>
+          <div class="blank-shelf" aria-hidden="true">
+            <svg viewBox="0 0 24 22.6"><use href="icons/ui.svg#type-3d-model" width="24" height="24"/></svg>
+            <svg viewBox="0 0 24 22.6"><use href="icons/ui.svg#type-material" width="24" height="24"/></svg>
+            <svg viewBox="0 0 24 22.6"><use href="icons/ui.svg#type-hdri" width="24" height="24"/></svg>
+            <svg viewBox="0 0 24 21.6"><use href="icons/ui.svg#type-animation" width="24" height="24"/></svg>
+            <svg viewBox="0 0 24 20.6"><use href="icons/ui.svg#type-audio" width="24" height="24"/></svg>
+          </div>
+          <h2 id="emptyTitle">Log in to <a href="https://www.fab.com/" target="_blank" rel="noopener">fab.com</a>, then sync your library</h2>
+          <h2 id="emptyBusy" hidden>Reading your library</h2>
+          <button id="emptySync" type="button" class="btn primary">Sync</button>
+        </div>
+      </div>
+    </main>
+
+    <aside id="drawer" class="detail" aria-labelledby="detailTitle" hidden>
+      <div class="resizer" data-panel="drawer" role="separator" aria-orientation="vertical" aria-label="Detail width" tabindex="0"></div>
+      <div class="detail-head">
+        <p id="detailKind" class="detail-kind label"></p>
+        <button id="detailClose" type="button" class="icon-btn" aria-label="Close details" data-tip="Close"><svg aria-hidden="true"><use href="icons/ui.svg#close"/></svg></button>
+      </div>
+      <div id="detailScroll" class="detail-scroll">
+        <div id="detailPicture" class="picture detail-picture"></div>
+        <div id="detailGallery" class="gallery" role="group" aria-label="Pictures"></div>
+        <div class="detail-body">
+          <h2 id="detailTitle" class="detail-title"></h2>
+          <p id="detailSeller" class="detail-seller"></p>
+          <p id="detailNote" class="detail-note" hidden></p>
+          <div class="detail-actions">
+            <a id="detailOpen" class="btn primary" target="_blank" rel="noopener">Open on Fab</a>
+            <button id="detailRecheck" type="button" class="btn" data-tip="Reads this listing from Fab again.">Recheck</button>
+            <button id="detailCopy" type="button" class="btn">Copy JSON</button>
+          </div>
+          <dl id="detailFacts" class="facts"></dl>
+          <div id="detailTags" class="tags" role="group" aria-label="Tags"></div>
+          <p id="detailDescription" class="description"></p>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <pre id="log" class="log" role="log" aria-label="Log" aria-live="off" tabindex="0" hidden></pre>
+
+  <footer id="statusBar" class="status-bar">
+    <div id="progress" class="progress" role="progressbar" aria-label="Sync progress" aria-valuemin="0" aria-valuemax="100" hidden><div id="progressFill"></div></div>
+    <svg id="statusIcon" aria-hidden="true" hidden><use href="icons/ui.svg#alert"/></svg>
+    <p id="status" class="status"></p>
+    <a id="statusLink" href="https://www.fab.com/" target="_blank" rel="noopener" hidden>Open fab.com</a>
+    <button id="logToggle" type="button" class="btn plain small" aria-controls="log" aria-expanded="false">Log</button>
+  </footer>
+
+  <div id="settings" class="settings" popover role="dialog" aria-label="Settings">
+    <h2>Settings</h2>
+    <div class="settings-group">
+      <label class="switch" data-tip="Fetches details again for every item, not only new ones."><input id="fullResync" type="checkbox" role="switch"><span>Full resync</span></label>
+      <div class="setting" data-tip="Listings read at the same time. Higher is faster and puts more load on Fab.">
+        <label for="detailsAtOnce">Details at once</label>
+        <span class="number"><input id="detailsAtOnce" class="input" type="number" min="1" max="8" step="1"><button type="button" class="icon-btn small" data-reset="detailsAtOnce" aria-label="Reset details at once" hidden><svg aria-hidden="true"><use href="icons/ui.svg#reset"/></svg></button></span>
+      </div>
+      <div class="setting" data-tip="Pause after each group of listings, in milliseconds.">
+        <label for="waitMs">Wait in ms</label>
+        <span class="number"><input id="waitMs" class="input" type="number" min="0" max="10000" step="50"><button type="button" class="icon-btn small" data-reset="waitMs" aria-label="Reset wait" hidden><svg aria-hidden="true"><use href="icons/ui.svg#reset"/></svg></button></span>
+      </div>
+    </div>
+    <div class="settings-group">
+      <div class="setting" data-tip="Cards drawn before the Show more button. Zero shows all.">
+        <label for="perPage">Cards per page</label>
+        <span class="number"><input id="perPage" class="input" type="number" min="0" step="50"><button type="button" class="icon-btn small" data-reset="perPage" aria-label="Reset cards per page" hidden><svg aria-hidden="true"><use href="icons/ui.svg#reset"/></svg></button></span>
+      </div>
+      <label class="switch" data-tip="Adds the untouched Fab record to each exported item."><input id="includeRaw" type="checkbox" role="switch"><span>Raw data in export</span></label>
+    </div>
+    <div class="settings-group settings-actions">
+      <button id="diagnostics" type="button" class="btn" data-tip="Copies counts, settings, the log and one raw library record. Paste it when you report a problem.">Copy diagnostics</button>
+      <button id="clear" type="button" class="btn danger" data-tip="Deletes the local catalog only. Your Fab library is not touched.">Reset catalog</button>
+    </div>
+  </div>
+
+  <div id="tooltip" class="tooltip" role="tooltip" popover="manual"></div>
+  <p id="announcer" class="sr-only" role="status"></p>
 </body>
 </html>

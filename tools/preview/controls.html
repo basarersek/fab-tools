@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Controls</title>
+<link rel="stylesheet" href="/claimer/base.css">
+<link rel="stylesheet" href="/preview/controls.css">
+</head>
+<body id="top">
+<svg hidden aria-hidden="true">
+<symbol id="sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.750" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14-4.500L4 9m0-5v5h5M4 13a8 8 0 0 0 14 4.500L20 15m0 5v-5h-5"/></symbol>
+<symbol id="settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.750" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/></symbol>
+<symbol id="close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.750" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.750" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.750" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5v5h5M4.500 10A8 8 0 1 1 4 13.500"/></symbol>
+</svg>
+<main>
+<section><h2>Buttons</h2><div class="states">
+<small></small>
+<small>Rest</small>
+<small>Hover</small>
+<small>Pressed</small>
+<small>Focus</small>
+<small>Disabled</small>
+<small>Primary</small><button type="button" class="btn primary">Start</button><button type="button" class="btn primary" data-force="hover">Start</button><button type="button" class="btn primary" data-force="hover active">Start</button><button type="button" class="btn primary" data-force="focus focus-visible">Start</button><button type="button" class="btn primary" disabled>Start</button>
+<small>Quiet</small><button type="button" class="btn">Pause</button><button type="button" class="btn" data-force="hover">Pause</button><button type="button" class="btn" data-force="hover active">Pause</button><button type="button" class="btn" data-force="focus focus-visible">Pause</button><button type="button" class="btn" disabled>Pause</button>
+<small>With icon</small><button type="button" class="btn"><svg><use href="#sync"/></svg>Sync</button><button type="button" class="btn" data-force="hover"><svg><use href="#sync"/></svg>Sync</button><button type="button" class="btn" data-force="hover active"><svg><use href="#sync"/></svg>Sync</button><button type="button" class="btn" data-force="focus focus-visible"><svg><use href="#sync"/></svg>Sync</button><button type="button" class="btn" disabled><svg><use href="#sync"/></svg>Sync</button>
+<small>Plain</small><button type="button" class="btn plain">Reset</button><button type="button" class="btn plain" data-force="hover">Reset</button><button type="button" class="btn plain" data-force="hover active">Reset</button><button type="button" class="btn plain" data-force="focus focus-visible">Reset</button><button type="button" class="btn plain" disabled>Reset</button>
+<small>Danger</small><button type="button" class="btn danger">Stop</button><button type="button" class="btn danger" data-force="hover">Stop</button><button type="button" class="btn danger" data-force="hover active">Stop</button><button type="button" class="btn danger" data-force="focus focus-visible">Stop</button><button type="button" class="btn danger" disabled>Stop</button>
+<small>Small plain</small><button type="button" class="btn plain small">Clear</button><button type="button" class="btn plain small" data-force="hover">Clear</button><button type="button" class="btn plain small" data-force="hover active">Clear</button><button type="button" class="btn plain small" data-force="focus focus-visible">Clear</button><button type="button" class="btn plain small" disabled>Clear</button>
+<small>Icon</small><button type="button" class="icon-btn" aria-label="Settings"><svg><use href="#settings"/></svg></button><button type="button" class="icon-btn" aria-label="Settings" data-force="hover"><svg><use href="#settings"/></svg></button><button type="button" class="icon-btn" aria-label="Settings" data-force="hover active"><svg><use href="#settings"/></svg></button><button type="button" class="icon-btn" aria-label="Settings" data-force="focus focus-visible"><svg><use href="#settings"/></svg></button><button type="button" class="icon-btn" aria-label="Settings" disabled><svg><use href="#settings"/></svg></button>
+<small>Small icon</small><button type="button" class="icon-btn small" aria-label="Close"><svg><use href="#close"/></svg></button><button type="button" class="icon-btn small" aria-label="Close" data-force="hover"><svg><use href="#close"/></svg></button><button type="button" class="icon-btn small" aria-label="Close" data-force="hover active"><svg><use href="#close"/></svg></button><button type="button" class="icon-btn small" aria-label="Close" data-force="focus focus-visible"><svg><use href="#close"/></svg></button><button type="button" class="icon-btn small" aria-label="Close" disabled><svg><use href="#close"/></svg></button>
+<small>Open</small><button type="button" class="btn" aria-expanded="true">Log</button><button type="button" class="icon-btn" aria-label="Settings" aria-expanded="true"><svg><use href="#settings"/></svg></button><a class="btn" href="#top">Open on Fab</a></div></section>
+<section><h2>Checkbox and switch</h2><div class="states">
+<small></small>
+<small>Rest</small>
+<small>Hover</small>
+<small>Pressed</small>
+<small>Focus</small>
+<small>Disabled</small>
+<small>Check off</small><label class="check"><input type="checkbox"><span>Text</span></label><label class="check" data-force="hover"><input type="checkbox"><span>Text</span></label><label class="check" data-force="hover active"><input type="checkbox"><span>Text</span></label><label class="check"><input type="checkbox" data-force="focus focus-visible"><span>Text</span></label><label class="check"><input type="checkbox" disabled><span>Text</span></label>
+<small>Check on</small><label class="check"><input type="checkbox" checked><span>Text</span></label><label class="check" data-force="hover"><input type="checkbox" checked><span>Text</span></label><label class="check" data-force="hover active"><input type="checkbox" checked><span>Text</span></label><label class="check"><input type="checkbox" checked data-force="focus focus-visible"><span>Text</span></label><label class="check"><input type="checkbox" checked disabled><span>Text</span></label>
+<small>Switch off</small><label class="switch"><input type="checkbox" role="switch"><span>Text</span></label><label class="switch" data-force="hover"><input type="checkbox" role="switch"><span>Text</span></label><label class="switch" data-force="hover active"><input type="checkbox" role="switch"><span>Text</span></label><label class="switch"><input type="checkbox" role="switch" data-force="focus focus-visible"><span>Text</span></label><label class="switch"><input type="checkbox" role="switch" disabled><span>Text</span></label>
+<small>Switch on</small><label class="switch"><input type="checkbox" role="switch" checked><span>Text</span></label><label class="switch" data-force="hover"><input type="checkbox" role="switch" checked><span>Text</span></label><label class="switch" data-force="hover active"><input type="checkbox" role="switch" checked><span>Text</span></label><label class="switch"><input type="checkbox" role="switch" checked data-force="focus focus-visible"><span>Text</span></label><label class="switch"><input type="checkbox" role="switch" checked disabled><span>Text</span></label></div></section>
+<section><h2>Inputs</h2><div class="states wide"><input class="input" type="text" aria-label="Rest" placeholder="Placeholder"><input class="input" data-force="hover" type="text" aria-label="Hover" value="Hover"><input class="input" data-force="focus focus-visible" type="text" aria-label="Focus" value="Focus"><input class="input" type="text" aria-label="Disabled" value="Disabled" disabled><label class="search"><svg><use href="#search"/></svg><input class="input" type="search" placeholder="Search library" aria-label="Search"></label><label class="search"><svg><use href="#search"/></svg><input class="input" type="search" value="rock" aria-label="Search" data-force="focus focus-visible"></label><span class="number"><input class="input" type="number" value="4" aria-label="Default"><button type="button" class="icon-btn small" aria-label="Reset to default" hidden><svg><use href="#reset"/></svg></button></span><span class="number"><input class="input" type="number" value="12" aria-label="Changed"><button type="button" class="icon-btn small" aria-label="Reset to default"><svg><use href="#reset"/></svg></button></span><select class="input" aria-label="Sort"><option>Newest</option><option>A to Z</option></select></div></section>
+<section><h2>Segmented control</h2><div class="stack"><div><div class="seg" role="radiogroup" aria-label="view"><label><input type="radio" name="view" value="Filters" checked><span>Filters</span></label><label><input type="radio" name="view" value="Activity"><span>Activity</span></label></div></div><div><div class="seg" role="radiogroup" aria-label="status"><label><input type="radio" name="status" value="All"><span>All</span></label><label><input type="radio" name="status" value="In library" checked><span>In library</span></label><label data-force="hover"><input type="radio" name="status" value="Unlisted"><span>Unlisted</span></label></div></div><div><div class="seg" role="radiogroup" aria-label="focus"><label><input type="radio" name="focus" value="All" disabled><span>All</span></label><label><input type="radio" name="focus" value="In library"><span>In library</span></label><label><input type="radio" name="focus" value="Unlisted" checked data-force="focus focus-visible"><span>Unlisted</span></label></div></div></div></section>
+<section><h2>Toggle tiles</h2><div class="side"><div class="tiles popup-width" role="group" aria-label="Types"><label class="tile"><input type="checkbox" checked><span>3D model</span></label><label class="tile"><input type="checkbox" checked><span>Material</span></label><label class="tile"><input type="checkbox"><span>HDRI</span></label><label class="tile" data-force="hover"><input type="checkbox"><span>Decal</span></label><label class="tile"><input type="checkbox"><span>Brush</span></label><label class="tile" data-force="hover active"><input type="checkbox"><span>Animation</span></label><label class="tile"><input type="checkbox" data-force="focus focus-visible"><span>VFX</span></label><label class="tile"><input type="checkbox" checked><span>Audio</span></label><label class="tile"><input type="checkbox" disabled><span>UI</span></label><label class="tile"><input type="checkbox"><span>Game template</span></label><label class="tile"><input type="checkbox" checked data-force="focus focus-visible"><span>Game system</span></label><label class="tile"><input type="checkbox"><span>Tool and plugin</span></label><label class="tile"><input type="checkbox"><span>Tutorials</span></label></div></div></section>
+<section><h2>Tile row with counts</h2><div class="side"><div class="tiles popup-width"><label class="tile"><input type="checkbox" checked><span>Unreal</span>
+<small>128</small></label><label class="tile"><input type="checkbox"><span>Unity</span>
+<small>64</small></label><label class="tile"><input type="checkbox"><span>UEFN</span>
+<small>7</small></label></div></div></section>
+<section><h2>Tooltip and scrollbar</h2><div class="stack"><div class="tooltip demo-tip" role="tooltip">Skip listings with an average rating below this. Click the same star again to clear.</div><pre class="scroll" tabindex="0" aria-label="Log">Granite Rock 1: added (Professional)
+Granite Rock 2: added (Professional)
+Granite Rock 3: added (Professional)
+Granite Rock 4: added (Professional)
+Granite Rock 5: added (Professional)
+Granite Rock 6: added (Professional)
+Granite Rock 7: added (Professional)
+Granite Rock 8: added (Professional)
+Granite Rock 9: added (Professional)
+Granite Rock 10: added (Professional)
+Granite Rock 11: added (Professional)
+Granite Rock 12: added (Professional)
+Granite Rock 13: added (Professional)
+Granite Rock 14: added (Professional)</pre></div></section>
+<section><h2>Text</h2><div class="colours"><span class="label">Label</span><span class="num">1,284</span><span>Text</span><span class="soft">Soft</span><span class="good">Added</span><span class="warn">Paused</span><span class="bad">Failed</span><a href="#top">Link</a></div></section>
+</main>
+</body>
+</html>

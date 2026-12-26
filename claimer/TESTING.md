@@ -20,7 +20,7 @@ Success requires a fresh `/i/users/me/listings-states?listing_ids={uid}` respons
 
 ## Local checks
 
-From `C:\Users\DevUser\fab-tools`, run `bun test tests/limited.test.js`.
+From the repository folder, run `bun test tests/limited.test.js`.
 
 The checks cover promotion membership, new promotions, current free prices, license choice, unsafe orders, submission guards, button races, and ownership verification. No build is required.
 
@@ -30,6 +30,6 @@ The limited claim run changed RPG Crafting and Environment VFX from `acquired: f
 
 The last button changes also prevent a brief enabled state during startup and after completion. Reload the extension and Fab to load these last changes.
 
-Fab Free Claimer 1.5.2 also fixes normal Start and rating filters. Fab Owned Library remains at 1.4.0. Release archives contain the extension files without a build step.
+The current versions are Fab Free Claimer 1.6.0 and Fab Owned Library 1.5.0. The live results on this page are from earlier versions. Release archives contain the extension files without a build step.
 
 Normal claims added 15 assets in Chrome. Atmospheric Skybox returned HTTP 500; its server error remains unresolved. Start checks cover an unavailable background and stale tabs without duplicate injection. Rating checks cover five stars with at least five ratings using the current Fab response shape.

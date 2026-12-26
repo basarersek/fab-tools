@@ -1,0 +1,36 @@
+:root {
+  --gap: 32px;
+}
+
+body {
+  display: flex;
+  gap: var(--gap);
+  width: max-content;
+  padding: var(--gap);
+  background: light-dark(#e2dfda, #0b0a0a);
+}
+
+.stacked {
+  flex-direction: column;
+}
+
+figure {
+  flex: none;
+  margin: 0;
+}
+
+figcaption {
+  margin-bottom: var(--space-3);
+  font: var(--strong) 16px / var(--space-5) var(--font-label);
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-5) var(--gap);
+}
+
+img {
+  display: block;
+}
