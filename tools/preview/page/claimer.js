@@ -2,6 +2,7 @@ globalThis.previewPage = ({ data, storage, sleep }) => {
   const PROGRESS_KEY = "fabClaimProgress";
   const DONE_KEY = "fabClaimDone";
   const FILTERS_KEY = "fabClaimFilters";
+  const START_KEY = "fabClaimStart";
   const MAX_LOG_LINES = 300;
   const PAGE_SIZE = 24;
   const SEARCH_PAGES = 3;
@@ -103,7 +104,6 @@ globalThis.previewPage = ({ data, storage, sleep }) => {
   }
 
   function start(message) {
-    if (data.startError) return { ok: false, error: data.startError };
     if (running) return { ok: false, error: "Already running in this tab." };
     running = true;
     stopping = false;
@@ -118,7 +118,15 @@ globalThis.previewPage = ({ data, storage, sleep }) => {
     return { ok: true };
   }
 
+  async function takeStart({ tabId }) {
+    const waiting = (await storage.get(START_KEY))[START_KEY];
+    if (data.slowTab || !waiting?.filters || running) return;
+    await storage.set({ [START_KEY]: null });
+    start({ runnerTabId: tabId, filters: waiting.filters });
+  }
+
   const handlers = {
+    takeStart,
     ping: () => ({ ok: true, running, revision: 2 }),
     start,
     pause: () => {
@@ -166,10 +174,7 @@ globalThis.previewPage = ({ data, storage, sleep }) => {
   return {
     stored,
     background: (message) => (message.type === "getDrop" ? { when: dropAt } : undefined),
-    content: (message) => {
-      if (data.staleTab) throw new Error("Could not establish connection.");
-      return handlers[message.type]?.(message);
-    },
+    content: (message) => handlers[message.type]?.(message),
     fab: async (url) => {
       if (data.limited === "checking") return new Promise(() => {});
       if (data.limited === "error") return new Response("", { status: 403 });

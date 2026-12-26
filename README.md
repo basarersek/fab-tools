@@ -1,19 +1,28 @@
 <h1 align="center">Fab Tools</h1>
 
 <p align="center">
-  <b>Fab Free Claimer</b> is an unofficial browser extension for <a href="https://www.fab.com">Fab</a>, for Chrome and Edge.<br>
+  <b>Fab Free Claimer</b> is an unofficial browser extension for <a href="https://www.fab.com">Fab</a>, for Chrome, Edge, Brave and other Chromium browsers.<br>
   It adds free listings to your library, because Fab makes that slow by hand.
 </p>
 
 ## Install
 
-1. Get the zip from the [latest release](https://github.com/basarersek/fab-tools/releases/latest) and unzip it into a folder you keep. Or clone this repo and use the `claimer` folder.
-2. Open `chrome://extensions` or `edge://extensions`.
-3. Turn on **Developer mode** at the top right.
-4. Click **Load unpacked** and pick the unzipped folder.
-5. Log in to [fab.com](https://www.fab.com) in the same browser.
+You need Chrome, Edge or another Chromium browser of version 123 or newer.
 
-Chrome only installs packed extensions from its Web Store, so this comes as a zip file. To update, unzip the new release over the old folder and press the reload icon on the extensions page.
+1. Download `fab-free-claimer` as a zip from the [latest release](https://github.com/basarersek/fab-tools/releases/latest).
+2. Unzip it into a folder you keep, for example `Documents\Fab Free Claimer`. The browser reads the extension from there, so do not move or delete it later.
+3. Open the extensions page of your browser: `chrome://extensions`, `edge://extensions` or `brave://extensions`.
+4. Turn on **Developer mode**.
+5. Click **Load unpacked** and pick the folder that has `manifest.json` in it.
+6. Sign in to [fab.com](https://www.fab.com) in the same browser.
+
+### Update
+
+1. Stop a running claim.
+2. Unzip the new release into the same folder and replace the files.
+3. Open the extensions page. Check that **Developer mode** is on, because Chrome turns the extension off if you reload it without that. Then press the reload icon on the Fab Free Claimer card. If you forget this step, the popup reminds you.
+
+Your filters, the list of handled items and the countdown stay. They belong to that folder, so a copy loaded from another folder starts empty. If you do load another folder, remove the old copy on the extensions page. Your Fab library is never affected.
 
 The extension uses your Fab login session. Normal free claims use Fab requests. Limited free claims open Epic's official checkout. It does not save login credentials or purchase tokens.
 
@@ -52,7 +61,7 @@ Fab has thousands of free listings, and each one takes a click, a license choice
 
 1. Click the extension icon.
 2. Set the filters. The defaults get all free Quixel Megascans 3D models.
-3. Press **Start**. A fab.com tab opens in the background and does the work. Keep it open.
+3. Press **Start**. A fab.com tab opens in the background and does the work. Keep it open. It closes by itself after a successful run.
 4. Watch the counts. The log under **Activity** shows every added listing.
 
 Tip: with **Quixel Megascans only** on, leave **Engines** empty. Most Quixel items are FBX and glTF, and only a few carry the Unreal Engine tag.
@@ -60,10 +69,25 @@ Tip: with **Quixel Megascans only** on, leave **Engines** empty. Most Quixel ite
 ### Limited time free
 
 1. Press **Claim** on the ticket at the top. Search filters do not apply. The extension chooses free Professional, otherwise free Personal.
-2. Keep the Fab tab open. Each unowned asset opens its own checkout. No unrelated cart items are included.
-3. Complete CAPTCHA or review any agreement if Fab asks. The popup shows when action is needed. The extension records success only after Fab confirms ownership.
+2. Keep the Fab tab open. Each unowned asset opens its own checkout tab. No unrelated cart items are included.
+3. Complete CAPTCHA or review any agreement if Fab asks. The checkout tab comes to the front once and the popup shows that you are needed. The extension records success only after Fab confirms ownership.
 4. The button shows **Claimed** and stays disabled when all current assets are owned. Reset clears saved progress but does not remove ownership. A new promotion unlocks the button.
-5. Turn on **Notify me**, the bell on the ticket, for notices about new assets. The popup and toolbar keep their countdowns.
+5. **In background** is on by default. Turn it off if you want to see each checkout open in front. A change applies from the next checkout.
+6. Turn on **Notify me**, the bell on the ticket, for notices about new assets. The popup and toolbar keep their countdowns.
+
+### When Fab needs you
+
+The extension does the claiming, but some steps are always yours: a CAPTCHA, a license or refund agreement, an age check or a parental PIN. The checkout tab then comes to the front once and the popup says why. Finish the step and the claim goes on by itself. Close the tab to skip that item. The extension never solves a CAPTCHA and never accepts an agreement for you.
+
+### Version 1.7.3
+
+Limited claims now run in the background, and the new **In background** switch turns that off. With it on, the checkout tab opens behind your current tab and closes after Fab confirms ownership. It comes to the front once if Fab needs you, such as for a CAPTCHA or an agreement, or if the checkout stops moving. One failed item no longer ends the run. The Fab tab that the popup opened closes after a successful run, unless you opened it in the meantime.
+
+The claimer works with the current Epic checkout again, which changed how it sends the price. The checks for a zero total are as strict as before. If you are not signed in, the popup says so within seconds. An old Fab tab no longer needs a reload. The popup says so when new files in the folder still have to be loaded.
+
+### Version 1.7.1
+
+A claim or a normal search now starts even when Fab opens slowly or the popup is closed right after the click. The popup shows **Opening Fab** while it waits up to one minute, and **Stop** cancels it. If Fab does not open, the reason stays visible when you open the popup again.
 
 ### Version 1.7.0
 

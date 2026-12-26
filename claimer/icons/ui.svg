@@ -6,4 +6,6 @@
   <symbol id="star" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="m12 3.500 2.600 5.450 5.900.8-4.300 4.150 1.050 5.900L12 16.950 6.750 19.800l1.050-5.900L3.500 9.750l5.900-.8z"/></symbol>
   <symbol id="bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" d="M6 10a6 6 0 0 1 12 0c0 4.500 2 6 2 6H4s2-1.500 2-6"/><path d="M10 19.500a2.200 2.200 0 0 0 4 0"/></symbol>
   <symbol id="bell-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.500A6 6 0 0 1 18 10c0 1.800.300 3.100.700 4.100M16 16H4s2-1.500 2-6c0-.500.100-1 .200-1.500M10 19.500a2.200 2.200 0 0 0 4 0M4 4l16 16"/></symbol>
+  <symbol id="behind" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" d="M9 5h11v9h-3V9H9z"/><path d="M4 9h13v10H4z"/></symbol>
+  <symbol id="behind-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h11v9M4 9h4m5 0h4v4M4 9v10h13v-1M4 4l16 16"/></symbol>
 </svg>

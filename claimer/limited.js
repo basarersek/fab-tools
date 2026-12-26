@@ -89,5 +89,27 @@ var FabLimited = (() => {
       summary.paymentAmount?.amount === 0 && Array.isArray(order.paymentItems) && order.paymentItems.length === 0;
   }
 
-  return { readPageData, parsePromotion, request, promotion, owned, freePrice, chooseLicense, checkoutUrl, safeOrder };
+  function safeFreeQuote(quote, expected) {
+    const pricing = quote?.purchasePricing;
+    const line = quote?.lineOffers?.[0];
+    return pricing?.isTotalPriceZero === true && pricing.discountTotalPrice === 0 && quote.isSubscription !== true &&
+      Array.isArray(quote.lineOffers) && quote.lineOffers.length === 1 && line?.offerId === expected.offerId &&
+      line.namespace === expected.namespace && line.quantity === 1 && line.discountedPrice === 0;
+  }
+
+  const freePayloadKeys = ["totalAmount", "redeemRewardAmount", "canQuickPurchase", "storePaymentMethod", "captchaToken", "originatingRequest"];
+
+  function findFreePayloadProblem(payload) {
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) return "the request could not be read";
+    const unknown = Object.keys(payload).find((key) => !freePayloadKeys.includes(key) && payload[key] !== null);
+    if (unknown !== undefined) return `unknown field ${unknown.slice(0, 60)}`;
+    if ("totalAmount" in payload && payload.totalAmount !== 0) return "totalAmount is not zero";
+    if (payload.redeemRewardAmount !== 0) return "redeemRewardAmount is not zero";
+    if (payload.storePaymentMethod !== false) return "storePaymentMethod is not off";
+    if (typeof payload.captchaToken !== "string" || !payload.captchaToken) return "captchaToken is missing";
+    if (typeof payload.originatingRequest !== "string") return "originatingRequest is missing";
+    return "";
+  }
+
+  return { readPageData, parsePromotion, request, promotion, owned, freePrice, chooseLicense, checkoutUrl, safeOrder, safeFreeQuote, findFreePayloadProblem };
 })();

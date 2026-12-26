@@ -41,6 +41,49 @@ async function collectUids() {
 }
 
 const checkoutKey = (tabId) => `fabCheckout:${tabId}`;
+const CHECKOUT_STATES = ["loading", "guarded", "ready", "unsafe", "submitting", "confirming", "completed", "action"];
+const MAX_MESSAGE_LENGTH = 200;
+let checkoutChange = Promise.resolve();
+
+function changeCheckout(tabId, change) {
+  const key = checkoutKey(tabId);
+  const work = checkoutChange.then(async () => {
+    const before = (await chrome.storage.session.get(key))[key];
+    if (before) await chrome.storage.session.set({ [key]: { ...before, ...change } });
+    return before;
+  });
+  checkoutChange = work.catch(() => {});
+  return work;
+}
+
+async function bringToFront(tabId) {
+  const { windowId } = await chrome.tabs.get(tabId);
+  const [front] = await chrome.tabs.query({ active: true, windowId });
+  if (front?.id === tabId) return;
+  await changeCheckout(tabId, { previous: front?.id });
+  await chrome.tabs.update(tabId, { active: true });
+}
+
+async function showCheckout(tabId, message) {
+  const before = await changeCheckout(tabId, { state: "action", message, shown: true });
+  if (before && !before.shown) await bringToFront(tabId);
+}
+
+async function isClaimHidden() {
+  const stored = await chrome.storage.local.get(FILTERS_KEY);
+  return stored[FILTERS_KEY]?.claimInBackground !== false;
+}
+
+async function leaveCheckout(tabId, previous) {
+  if (previous === undefined) return;
+  const { active } = await chrome.tabs.get(tabId);
+  if (active) await chrome.tabs.update(previous, { active: true });
+}
+
+async function closeRunner(tabId) {
+  const { active } = await chrome.tabs.get(tabId);
+  if (!active) await chrome.tabs.remove(tabId);
+}
 
 async function checkoutMessage(message, sender) {
   if (!sender.tab || !sender.url?.startsWith("https://www.fab.com/")) return null;
@@ -52,27 +95,36 @@ async function checkoutMessage(message, sender) {
     await chrome.storage.session.set({ [checkoutKey(tab.id)]: {
       expected, owner: sender.tab.id, state: "loading", message: "Opening Fab checkout.",
     } });
-    await chrome.tabs.update(tab.id, { url, active: true });
+    if (!(await isClaimHidden())) await bringToFront(tab.id);
+    await chrome.tabs.update(tab.id, { url });
     return { tabId: tab.id };
   }
   const tabId = message.tabId ?? sender.tab.id;
   const key = checkoutKey(tabId);
   const stored = (await chrome.storage.session.get(key))[key];
-  if (!stored) return { state: "closed", message: "Checkout was closed. Start the claim again." };
+  if (!stored) return { state: "closed", message: "Checkout was closed." };
   if (message.type === "getCheckout" && tabId === sender.tab.id) return { expected: stored.expected };
   if (message.type === "checkoutStatus" && tabId === sender.tab.id) {
-    const allowed = ["loading", "guarded", "ready", "unsafe", "confirming", "completed", "action"];
-    if (!allowed.includes(message.state)) return null;
-    await chrome.storage.session.set({ [key]: { ...stored, state: message.state, message: String(message.message || "").slice(0, 200) } });
+    if (!CHECKOUT_STATES.includes(message.state)) return null;
+    const text = String(message.message || "").slice(0, MAX_MESSAGE_LENGTH);
+    if (message.state === "action") await showCheckout(tabId, text);
+    else await changeCheckout(tabId, { state: message.state, message: text });
     return { ok: true };
   }
   if (stored.owner !== sender.tab.id) return null;
+  if (message.type === "showCheckout") {
+    await showCheckout(tabId, String(message.message || "").slice(0, MAX_MESSAGE_LENGTH));
+    return { ok: true };
+  }
   if (message.type === "readCheckout") {
-    try { await chrome.tabs.get(tabId); } catch { return { state: "closed", message: "Checkout was closed." }; }
-    return { state: stored.state, message: stored.message };
+    let tab;
+    try { tab = await chrome.tabs.get(tabId); } catch { return { state: "closed", message: "Checkout was closed." }; }
+    chrome.tabs.sendMessage(tabId, { type: "checkCheckout" }).catch(() => {});
+    return { state: stored.state, message: stored.message, away: tab.status === "complete" && !tab.url };
   }
   if (message.type === "closeCheckout") {
     await chrome.tabs.sendMessage(tabId, { type: "cancelCheckout" }).catch(() => {});
+    await leaveCheckout(tabId, stored.previous).catch(() => {});
     await chrome.tabs.remove(tabId).catch(() => {});
     await chrome.storage.session.remove(key);
     return { ok: true };
@@ -81,7 +133,7 @@ async function checkoutMessage(message, sender) {
 }
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  const types = ["openCheckout", "getCheckout", "checkoutStatus", "readCheckout", "closeCheckout"];
+  const types = ["openCheckout", "getCheckout", "checkoutStatus", "readCheckout", "showCheckout", "closeCheckout"];
   if (!types.includes(message?.type)) return;
   checkoutMessage(message, sender).then(sendResponse).catch((error) => sendResponse({ error: error.message }));
   return true;
@@ -182,6 +234,14 @@ async function ensureScheduled() {
 }
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message?.type === "getTabId") {
+    sendResponse({ tabId: sender.tab?.id });
+    return;
+  }
+  if (message?.type === "closeRunner") {
+    if (sender.tab) closeRunner(sender.tab.id).catch(() => {});
+    return;
+  }
   if (message?.type === "getDrop") {
     ensureScheduled().then(async () => {
       const stored = await chrome.storage.local.get(DROP_KEY);

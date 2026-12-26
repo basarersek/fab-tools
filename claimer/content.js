@@ -1,21 +1,33 @@
 // Runs inside fab.com tabs. Does the search and the add to library calls.
 // Requests must come from the fab.com page so the CSRF check passes.
 // Bump with the manifest version so the popup can spot a stale tab.
-const SCRIPT_VERSION = "1.7.0";
+const SCRIPT_VERSION = "1.7.3";
 
 const PROGRESS_KEY = "fabClaimProgress";
 const DONE_KEY = "fabClaimDone";
+const START_KEY = "fabClaimStart";
 const MAX_LOG_LINES = 300;
 const MAX_RETRIES = 5;
 const RETRY_WAIT_MS = 15000;
 const PAGE_SIZE = 24;
 const BATCH_WAIT_MS = 300;
+const CHECKOUT_LIMIT_MS = 10 * 60 * 1000;
+const CHECKOUT_PATIENCE_MS = 45 * 1000;
+const CHECKOUT_POLL_MS = 2000;
+const AWAY_LIMIT_MS = 5000;
+const SIGN_IN = "Sign in at fab.com, then try again.";
+const CHECKOUT_AWAY = "Fab opened another page, maybe to sign you in. Finish it in the checkout tab, or close the tab to skip this item.";
+const CHECKOUT_STILL = "This checkout is not moving on. Finish it in the checkout tab, or close the tab to skip this item.";
 
 let stopRequested = false;
 let paused = false;
 let recollectRequested = false;
 let running = false;
 let currentFilters = null;
+let runBroken = false;
+let signInChecked = false;
+let openedByPopup = false;
+let tabShown = false;
 
 const searchFilterKeys = ["query", "listingTypes", "channels", "quixelOnly", "minRating"];
 
@@ -30,6 +42,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       return;
     }
     runClaim(message.filters, message.runnerTabId);
+    sendResponse({ ok: true });
+    return;
+  }
+  if (message.type === "takeStart") {
+    takeStart(message.tabId);
     sendResponse({ ok: true });
     return;
   }
@@ -175,6 +192,13 @@ async function fetchPage(baseUrl, offset, headers, attempt = 1) {
 
 const countItems = (pages) => pages.reduce((sum, page) => sum + page.length, 0);
 
+async function checkSignIn(uid, headers) {
+  if (!uid) return;
+  const res = await fetch(`/i/users/me/listings-states/${uid}?fields=ownership`, { credentials: "include", headers });
+  if (res.status === 401 || res.status === 403) throw new Error(SIGN_IN);
+  signInChecked = true;
+}
+
 // Collects one batch of pages from the offset. Returns the items and where to go on.
 async function collectBatch(baseUrl, startOffset, headers) {
   const items = [];
@@ -184,6 +208,7 @@ async function collectBatch(baseUrl, startOffset, headers) {
   while (!lastPageSeen && offset < endOffset && !stopRequested) {
     const offsets = Array.from({ length: currentFilters.parallelPages }, (_, i) => offset + i * PAGE_SIZE);
     const pages = await Promise.all(offsets.map((o) => fetchPage(baseUrl, o, headers)));
+    if (!signInChecked) await checkSignIn(pages[0]?.[0]?.uid, headers);
     for (const page of pages) {
       items.push(...page.map(toItem));
       if (page.length < PAGE_SIZE) lastPageSeen = true;
@@ -293,10 +318,31 @@ async function addToLibrary(item, headers) {
 
 const LIMITED_FREE_KEY = "fabLimitedFree";
 
-async function claimPromotionItem(uid, done) {
+class ItemError extends Error {
+  constructor(message, title = "") {
+    super(message);
+    this.title = title;
+  }
+}
+
+const isSignInError = (error) => /^Fab answered (401|403)\b/.test(error.message);
+
+async function forItem(work, title) {
+  try {
+    return await work();
+  } catch (error) {
+    throw isSignInError(error) ? error : new ItemError(error.message, title);
+  }
+}
+
+async function readPromotionItem(uid) {
   const detail = await (await FabLimited.request(`/i/listings/${uid}`)).json();
   const prices = await (await FabLimited.request(`/i/listings/${uid}/prices-infos`)).json();
-  const license = FabLimited.chooseLicense(detail, prices);
+  return { detail, license: FabLimited.chooseLicense(detail, prices) };
+}
+
+async function claimPromotionItem(uid, done) {
+  const { detail, license } = await forItem(() => readPromotionItem(uid));
   const runtime = document.getElementById("js-json-data-sketchfab-runtime");
   const config = runtime ? JSON.parse(runtime.textContent) : {};
   const expected = {
@@ -308,26 +354,45 @@ async function claimPromotionItem(uid, done) {
   if (!answer?.tabId) throw new Error(answer?.error || "Fab checkout could not open.");
   await log(`${detail.title}: opening free ${license.name} checkout.`);
   let lastMessage = "";
-  const deadline = Date.now() + 10 * 60 * 1000;
+  let lastState = "";
+  let closed = false;
+  let awaySince = 0;
+  let changedAt = Date.now();
+  const deadline = changedAt + CHECKOUT_LIMIT_MS;
   try {
     while (!stopRequested && Date.now() < deadline) {
-      if ((await FabLimited.owned([uid])).includes(uid)) {
+      if ((await forItem(() => FabLimited.owned([uid]), detail.title)).includes(uid)) {
         await markDone({ uid }, done, "added");
         await log(`${detail.title}: ownership verified (${license.name}).`);
         return;
       }
+      if (closed) throw new ItemError("Checkout was closed before Fab confirmed ownership.", detail.title);
       const state = await chrome.runtime.sendMessage({ type: "readCheckout", tabId: answer.tabId });
       if (!state || state.error) throw new Error(state?.error || "Checkout stopped responding.");
-      if (["unsafe", "closed"].includes(state.state)) throw new Error(state.message);
+      if (state.state === "unsafe") throw new Error(state.message);
+      closed = state.state === "closed";
+      if (closed) continue;
+      if (state.state !== lastState) {
+        lastState = state.state;
+        changedAt = Date.now();
+      }
+      if (!state.away) awaySince = 0;
+      else awaySince ||= Date.now();
+      const isAway = awaySince > 0 && Date.now() - awaySince > AWAY_LIMIT_MS;
+      if (state.state !== "action" && (isAway || Date.now() - changedAt > CHECKOUT_PATIENCE_MS)) {
+        changedAt = Date.now();
+        const message = isAway ? CHECKOUT_AWAY : CHECKOUT_STILL;
+        await chrome.runtime.sendMessage({ type: "showCheckout", tabId: answer.tabId, message });
+      }
       progress.phase = state.state === "action" ? "action" : "claiming";
       if (state.message && state.message !== lastMessage) {
         lastMessage = state.message;
         await log(lastMessage);
       }
       await saveProgress();
-      await sleep(2000);
+      await sleep(CHECKOUT_POLL_MS);
     }
-    if (!stopRequested) throw new Error("Checkout timed out. Ownership was not verified. Start again.");
+    if (!stopRequested) throw new ItemError("Checkout timed out. Ownership was not verified.", detail.title);
   } finally {
     await chrome.runtime.sendMessage({ type: "closeCheckout", tabId: answer.tabId }).catch(() => {});
   }
@@ -355,8 +420,12 @@ async function claimLimitedList() {
       await claimPromotionItem(uid, done);
     } catch (error) {
       progress.failed++;
-      await log(`Limited claim stopped: ${error.message}`);
-      return;
+      if (!(error instanceof ItemError)) {
+        await log(`Limited claim stopped: ${isSignInError(error) ? SIGN_IN : error.message}`);
+        return;
+      }
+      progress.phase = "claiming";
+      await log(`${error.title || uid}: failed, ${error.message}`);
     }
     progress.index++;
     await saveProgress();
@@ -410,6 +479,7 @@ async function claimAll(items, headers) {
     try {
       ownedFlags = await Promise.all(candidates.map((item) => isOwned(item.uid, headers)));
     } catch (error) {
+      runBroken = true;
       await log(error.message === "auth" ? "Not logged in. Log in to fab.com and start again." : `Error: ${error.message}`);
       return "stop";
     }
@@ -429,6 +499,7 @@ async function claimAll(items, headers) {
         await markDone(item, done, "added");
         await log(`${item.title}: added (${offer.license})`);
       } else if (result === "auth") {
+        runBroken = true;
         await log("Not logged in. Log in to fab.com and start again.");
         return "stop";
       } else {
@@ -491,6 +562,8 @@ async function runClaim(filters, runnerTabId) {
   running = true;
   stopRequested = false;
   paused = false;
+  runBroken = false;
+  signInChecked = false;
   currentFilters = filters;
   Object.assign(progress, {
     running: true, runnerTabId, mode: filters.mode, phase: "collecting", found: 0, index: 0, moreToFind: true,
@@ -504,7 +577,7 @@ async function runClaim(filters, runnerTabId) {
       await claimLimitedList();
     } else {
       const headers = await getCsrfHeaders();
-      if (!headers) throw new Error("No CSRF cookie. Log in to fab.com first.");
+      if (!headers) throw new Error(SIGN_IN);
       await claimInBatches(headers);
     }
   } catch (error) {
@@ -518,4 +591,57 @@ async function runClaim(filters, runnerTabId) {
   running = false;
   progress.running = false;
   await saveProgress();
+  if (progress.phase === "finished" && !runBroken) closeOwnTab();
 }
+
+function watchOwnTab() {
+  openedByPopup = true;
+  tabShown = document.visibilityState === "visible" ||
+    performance.getEntriesByType("visibility-state").some((entry) => entry.name === "visible");
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") tabShown = true;
+  });
+}
+
+function closeOwnTab() {
+  if (openedByPopup && !tabShown) chrome.runtime.sendMessage({ type: "closeRunner" }).catch(() => {});
+}
+
+async function readStart() {
+  const start = (await chrome.storage.local.get(START_KEY))[START_KEY];
+  return start?.id && start.version === SCRIPT_VERSION && Date.now() < start.expires ? start : null;
+}
+
+async function askTabId() {
+  try {
+    return (await chrome.runtime.sendMessage({ type: "getTabId" }))?.tabId;
+  } catch {
+    return undefined;
+  }
+}
+
+async function takeStart(knownTabId) {
+  try {
+    const start = await readStart();
+    if (!start) return;
+    const isOwn = globalThis.location?.hash === `#${start.id}` || start.tabId === (knownTabId ?? await askTabId());
+    const current = await readStart();
+    if (!isOwn || running || current?.id !== start.id) return;
+    running = true;
+    try {
+      await chrome.storage.local.set({
+        [START_KEY]: null,
+        [PROGRESS_KEY]: { ...progress, running: true, runnerTabId: start.tabId, mode: start.filters.mode, phase: "collecting" },
+      });
+    } catch (error) {
+      running = false;
+      throw error;
+    }
+    if (start.ownTab) watchOwnTab();
+    runClaim(start.filters, start.tabId);
+  } catch (error) {
+    console.warn("Fab claim start failed:", error.message);
+  }
+}
+
+takeStart();

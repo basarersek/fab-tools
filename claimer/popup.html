@@ -23,12 +23,20 @@
         <h2 id="dropTitle">Limited time free</h2>
         <p id="dropTime" class="countdown num" role="timer" aria-labelledby="dropTitle" hidden><b id="dropDays">0</b><i>d</i><b id="dropHours">00</b><i>h</i><b id="dropMinutes">00</b><i>m</i><b id="dropSeconds">00</b><i>s</i></p>
         <p id="dropNote" class="drop-note" hidden></p>
-        <label class="notify" data-tip="Shows a notice in the browser when new limited time free items appear.">
-          <input id="watchLimited" type="checkbox" role="switch" checked>
-          <svg class="bell" aria-hidden="true"><use href="icons/ui.svg#bell"/></svg>
-          <svg class="bell-off" aria-hidden="true"><use href="icons/ui.svg#bell-off"/></svg>
-          <span>Notify me</span>
-        </label>
+        <div class="ticket-switches">
+          <label class="ticket-switch" data-tip="Shows a notice in the browser when new limited time free items appear.">
+            <input id="watchLimited" type="checkbox" role="switch" checked>
+            <svg class="on" aria-hidden="true"><use href="icons/ui.svg#bell"/></svg>
+            <svg class="off" aria-hidden="true"><use href="icons/ui.svg#bell-off"/></svg>
+            <span>Notify me</span>
+          </label>
+          <label class="ticket-switch" data-tip="Limited time claims run in background tabs. A tab comes to the front only when Fab needs you.">
+            <input id="claimInBackground" type="checkbox" role="switch" checked>
+            <svg class="on" aria-hidden="true"><use href="icons/ui.svg#behind"/></svg>
+            <svg class="off" aria-hidden="true"><use href="icons/ui.svg#behind-off"/></svg>
+            <span>In background</span>
+          </label>
+        </div>
       </div>
       <div id="claimSide" class="ticket-side" data-tip="Claims everything on the limited time free page. Takes the Professional license when it is free.">
         <button id="claimLimited" type="button" class="stub" disabled>

@@ -7,7 +7,7 @@
     "When an element id changes in the page, change the selector here. A selector that matches nothing fails the shoot.",
     "Add ?keep=1 to the address to keep localStorage between reloads.",
     "data.progress is the stored run. A run given here stands still until Pause, Resume or Stop is pressed. Start plays a full run.",
-    "data.limited is open, claimed, none, error or checking. data.dropInHours sets the countdown, 0 means unknown. data.startError is the answer to Start. data.staleTab makes the Fab tab not answer. data.filters and data.stored fill storage.",
+    "data.limited is open, claimed, none, error or checking. data.dropInHours sets the countdown, 0 means unknown. data.stored.fabClaimStart holds a waiting or failed start. data.diskVersion is a newer version in the folder. data.fabTab false means no Fab tab is open. data.slowTab keeps a new Fab tab from ever finishing. data.filters and data.stored fill storage.",
     "sizes inside a scenario takes the place of the shared sizes for that scenario."
   ],
   "page": "popup.html",
@@ -27,6 +27,36 @@
         "dropInHours": 100.4
       },
       "steps": []
+    },
+    "background_off": {
+      "title": "Claims in front",
+      "data": {
+        "limited": "open",
+        "dropInHours": 100.4
+      },
+      "steps": [
+        {
+          "click": "#claimInBackground"
+        },
+        {
+          "wait": 200
+        }
+      ]
+    },
+    "background_focus": {
+      "title": "Focus on In background",
+      "data": {
+        "limited": "open",
+        "dropInHours": 100.4
+      },
+      "steps": [
+        {
+          "focus": "#claimInBackground"
+        },
+        {
+          "wait": 600
+        }
+      ]
     },
     "countdown_unknown": {
       "title": "Countdown unknown",
@@ -321,12 +351,13 @@
       "data": {
         "limited": "open",
         "dropInHours": 100.4,
-        "startError": "Tab runs claimer 1.4.0, popup is 1.7.0. Reload the fab.com tab and start again."
+        "stored": {
+          "fabClaimStart": {
+            "error": "Checkout must contain only the selected license with zero total and zero payment."
+          }
+        }
       },
       "steps": [
-        {
-          "click": "#start"
-        },
         {
           "wait": 200
         }
@@ -387,38 +418,56 @@
       },
       "steps": []
     },
-    "stale_tab": {
-      "title": "Tab needs a reload",
+    "opening": {
+      "title": "Opening Fab",
       "data": {
         "limited": "open",
         "dropInHours": 100.4,
-        "staleTab": true
+        "fabTab": false,
+        "slowTab": true
       },
       "steps": [
         {
-          "click": "#start"
+          "click": "#claimLimited"
+        },
+        {
+          "see": "#stop"
         },
         {
           "wait": 200
         }
       ]
     },
-    "stale_tab_activity": {
-      "title": "Tab needs a reload, Activity",
+    "opening_failed": {
+      "title": "Fab did not open",
       "data": {
         "limited": "open",
         "dropInHours": 100.4,
-        "staleTab": true
+        "fabTab": false,
+        "stored": {
+          "fabClaimStart": {
+            "id": "fab-claim-sample",
+            "tabId": 1,
+            "expires": 0
+          }
+        }
       },
       "steps": [
         {
-          "click": "#start"
-        },
-        {
           "wait": 200
-        },
+        }
+      ]
+    },
+    "update_ready": {
+      "title": "Update ready",
+      "data": {
+        "limited": "open",
+        "dropInHours": 100.4,
+        "diskVersion": "9.0.0"
+      },
+      "steps": [
         {
-          "click": "#viewActivity"
+          "wait": 300
         }
       ]
     },
@@ -644,12 +693,13 @@
       "data": {
         "limited": "open",
         "dropInHours": 100.4,
-        "startError": "Tab runs claimer 1.4.0, popup is 1.7.0. Reload the fab.com tab and start again."
+        "stored": {
+          "fabClaimStart": {
+            "error": "Checkout must contain only the selected license with zero total and zero payment."
+          }
+        }
       },
       "steps": [
-        {
-          "click": "#start"
-        },
         {
           "wait": 200
         }
@@ -703,12 +753,13 @@
             "Skipped 9: 9 cut by your filters, 0 claimed in an earlier run, 0 not free, 0 sent twice by Fab."
           ]
         },
-        "startError": "Tab runs claimer 1.4.0, popup is 1.7.0. Reload the fab.com tab and start again."
+        "stored": {
+          "fabClaimStart": {
+            "error": "Checkout must contain only the selected license with zero total and zero payment."
+          }
+        }
       },
       "steps": [
-        {
-          "click": "#start"
-        },
         {
           "wait": 200
         },

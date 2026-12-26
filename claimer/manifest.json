@@ -1,7 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Fab Free Claimer",
-  "version": "1.7.0",
+  "version": "1.7.3",
+  "minimum_chrome_version": "123",
   "description": "Adds free Fab listings to your library, with filters. Unofficial, not affiliated with Epic Games.",
   "permissions": ["storage", "scripting", "alarms", "notifications"],
   "background": { "service_worker": "background.js" },

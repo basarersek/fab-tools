@@ -168,7 +168,12 @@ body:is([data-phase="paused"], [data-phase="action"]) .activity-name::after {
   font: var(--medium) var(--size-note) / 1.6 var(--font-label);
 }
 
-.notify {
+.ticket-switches {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.ticket-switch {
   position: relative;
   display: flex;
   align-items: center;
@@ -178,7 +183,7 @@ body:is([data-phase="paused"], [data-phase="action"]) .activity-name::after {
   user-select: none;
 }
 
-.notify > input {
+.ticket-switch > input {
   position: absolute;
   inset: 0 calc(var(--space-1) * -1);
   appearance: none;
@@ -186,16 +191,16 @@ body:is([data-phase="paused"], [data-phase="action"]) .activity-name::after {
   outline-offset: 0;
 }
 
-.notify > svg {
+.ticket-switch > svg {
   margin-left: -1px;
 }
 
-.notify:is(:hover, :has(> :checked)) {
+.ticket-switch:is(:hover, :has(> :checked)) {
   color: var(--text);
 }
 
-.notify:has(> :checked) > .bell-off,
-.notify:not(:has(> :checked)) > .bell {
+.ticket-switch:has(> :checked) > .off,
+.ticket-switch:not(:has(> :checked)) > .on {
   display: none;
 }
 

@@ -1,10 +1,12 @@
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const COMMAND_TIMEOUT = 30000;
 const CLOSE_TIMEOUT = 4000;
+const REMOVE = { recursive: true, force: true, maxRetries: 20, retryDelay: 150 };
 
 function candidates() {
   if (process.platform === "win32") {
@@ -29,7 +31,15 @@ export async function launchBrowser(executable, extraArguments = [], preferences
     mkdirSync(join(profile, "Default"));
     writeFileSync(join(profile, "Default", "Preferences"), JSON.stringify(preferences));
   }
-  const child = spawn(executable, [
+  const start = (values, options) => {
+    try {
+      return spawn(executable, values, options);
+    } catch (error) {
+      rmSync(profile, REMOVE);
+      throw error;
+    }
+  };
+  const child = start([
     "--headless=new",
     "--remote-debugging-pipe",
     `--user-data-dir=${profile}`,
@@ -62,9 +72,19 @@ export async function launchBrowser(executable, extraArguments = [], preferences
     waiting.clear();
   }
 
+  function failSession(sessionId) {
+    for (const [id, entry] of waiting) {
+      if (entry.sessionId !== sessionId) continue;
+      waiting.delete(id);
+      clearTimeout(entry.timer);
+      entry.reject(new Error(`${entry.method} got no answer, the page closed.`));
+    }
+  }
+
   function receive(text) {
     const message = JSON.parse(text);
     if (!message.id) {
+      if (message.method === "Target.detachedFromTarget") failSession(message.params.sessionId);
       for (const listener of listeners) listener(message);
       return;
     }
@@ -100,7 +120,7 @@ export async function launchBrowser(executable, extraArguments = [], preferences
         waiting.delete(id);
         reject(new Error(`${method} got no answer.`));
       }, COMMAND_TIMEOUT);
-      waiting.set(id, { resolve, reject, timer, method });
+      waiting.set(id, { resolve, reject, timer, method, sessionId });
       child.stdio[3].write(`${JSON.stringify({ id, method, params, sessionId })}\0`);
     });
   }
@@ -119,7 +139,7 @@ export async function launchBrowser(executable, extraArguments = [], preferences
       }
     }
     try {
-      rmSync(profile, { recursive: true, force: true, maxRetries: 20, retryDelay: 150 });
+      rmSync(profile, REMOVE);
     } catch (error) {
       console.error(`Could not delete ${profile}: ${error.message}`);
     }
@@ -135,15 +155,18 @@ export async function launchBrowser(executable, extraArguments = [], preferences
       send("Browser.close").catch(() => {});
       await Promise.race([finished, new Promise((done) => setTimeout(done, CLOSE_TIMEOUT).unref())]);
     }
+    if (child.exitCode !== null) {
+      await rm(profile, REMOVE).then(() => { cleaned = true; }, () => {});
+    }
     cleanNow();
     process.off("exit", cleanNow);
     process.off("SIGINT", onSignal);
     process.off("SIGTERM", onSignal);
   }
 
-  async function attach(targetId) {
-    const { sessionId } = await send("Target.attachToTarget", { targetId, flatten: true });
+  function createSession(sessionId, targetId) {
     const session = {
+      targetId,
       send: (method, params) => send(method, params, sessionId),
       on: (method, handler) => {
         const listener = (message) => {
@@ -157,9 +180,20 @@ export async function launchBrowser(executable, extraArguments = [], preferences
         if (answer.exceptionDetails) throw new Error(describeException(answer.exceptionDetails));
         return answer.result.value;
       },
+      detach: () => send("Target.detachFromTarget", { sessionId }),
       close: () => send("Target.closeTarget", { targetId }).catch(() => {}),
     };
     return session;
+  }
+
+  async function attach(targetId) {
+    const { sessionId } = await send("Target.attachToTarget", { targetId, flatten: true });
+    return createSession(sessionId, targetId);
+  }
+
+  async function attachBrowser() {
+    const { sessionId } = await send("Target.attachToBrowserTarget");
+    return createSession(sessionId);
   }
 
   async function openPage(browserContextId) {
@@ -173,7 +207,7 @@ export async function launchBrowser(executable, extraArguments = [], preferences
     await close();
     throw error;
   }
-  return { send, attach, openPage, close };
+  return { send, attach, attachBrowser, openPage, close };
 }
 
 export const describeException = (details) =>

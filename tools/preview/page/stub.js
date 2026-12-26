@@ -73,6 +73,7 @@
         id: "preview",
         getManifest: () => structuredClone(manifest),
         getURL: (path) => new URL(path, `${location.origin}/${extension}/`).href,
+        reload: () => console.error("The popup reloaded the extension."),
         sendMessage: async (message) => page.background?.(structuredClone(message)),
       },
       storage: { local: storage, onChanged: storageChanged },
@@ -82,6 +83,12 @@
           if (!tabs.length) tabs.push(fabTab);
           return structuredClone(fabTab);
         },
+        get: async (id) => {
+          const tab = tabs.find((entry) => entry.id === id);
+          if (!tab) throw new Error(`No tab with id: ${id}.`);
+          return structuredClone(tab);
+        },
+        update: async () => structuredClone(fabTab),
         sendMessage: async (id, message) => {
           if (!tabs.some((tab) => tab.id === id)) throw new Error("Could not establish connection.");
           return page.content(structuredClone(message));
@@ -93,6 +100,7 @@
   const realFetch = window.fetch.bind(window);
   window.fetch = async (input, options) => {
     const url = new URL(input instanceof Request ? input.url : input, location.href);
+    if (data.diskVersion && url.pathname.endsWith("/manifest.json")) return Response.json({ version: data.diskVersion });
     if (url.origin === location.origin || url.protocol === "blob:" || url.protocol === "data:") return realFetch(input, options);
     if (url.origin === FAB && page.fab) return page.fab(url);
     throw new TypeError("Outside requests are blocked in the preview.");
