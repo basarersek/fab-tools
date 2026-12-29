@@ -128,6 +128,12 @@ A changed field shows a small arrow that restores its default.
 - The default waits keep requests slow. Do not lower them far.
 - This project is not affiliated with Epic Games or Fab.
 
+## Support
+
+<p align="center">
+  <a href="https://buymeacoffee.com/basarersek"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/basarersek/basarersek/main/assets/coffee_still.webp"><source type="image/avif" srcset="https://raw.githubusercontent.com/basarersek/basarersek/main/assets/coffee.avif"><img src="https://raw.githubusercontent.com/basarersek/basarersek/main/assets/coffee_still.webp" width="640" alt="Buy me a coffee. If my work helps you, you can support it at buymeacoffee.com/basarersek."></picture></a>
+</p>
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
